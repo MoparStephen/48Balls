@@ -170,11 +170,11 @@ Step1_Message							; Internal screen codes
 	.byte $7C,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$7C
 	.byte $41,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$44
 Intro_Text_Message
-	.sb $7C,'This demo was inspired by an STE Demo ',$7C
+	.sb $7C,'This code was inspired by an STE Demo ',$7C
 	.sb $7C,' www.youtube.com/watch?v=x1ekLXdo-2c  ',$7C
 	.sb $7C,' 24 32x32 objects 320x256x 16 @ 50 Hz ',$7C
-	.sb $7C,'I managed to get quite a bit more!    ',$7C
-	.sb $7C,' 48 32x32 objects 320x240x256 @ 50 Hz ',$7C
+	.sb $7C,' I wanted to really push the VBXE so  ',$7C
+	.sb $7C," Let's do double that at 256 colours  ",$7C
 	.sb $7C,'                                      ',$7C
 	.sb $7C,'Video is 3 hardware layers overlaid:  ',$7C
 	.sb $7C,' ANTIC Displays 320*240 monochrome BG ',$7C

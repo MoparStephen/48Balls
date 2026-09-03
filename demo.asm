@@ -116,6 +116,7 @@ Bob_Delta_Y			equ	Bobs+[$0A*Bob_Stride]	; $5780  Y velocity integer
 ; __VBXE_AUTO__ must NOT be defined: this code reaches the VBXE with plain
 ; absolute lda/sta, so VBXE_BASE has to be fixed at assembly time.  Defining it
 ; sets VBXE_BASE = $0000 and every register access lands in zero page.
+;.def	__VBXE_D700__
 .def	VBXE_WINDOW						= $2000
 .def	VBXE_WINDOW_SIZE_4k				= $1000
 .def	VBXE_WINDOW_SIZE_8k				= $2000

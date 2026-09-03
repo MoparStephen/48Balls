@@ -2069,52 +2069,53 @@ Source: demo.asm
    116 				; __VBXE_AUTO__ must NOT be defined: this code reaches the VBXE with plain
    117 				; absolute lda/sta, so VBXE_BASE has to be fixed at assembly time.  Defining it
    118 				; sets VBXE_BASE = $0000 and every register access lands in zero page.
-   119 = 2000			.def	VBXE_WINDOW						= $2000
-   120 = 1000			.def	VBXE_WINDOW_SIZE_4k				= $1000
-   121 = 2000			.def	VBXE_WINDOW_SIZE_8k				= $2000
-   122 = 3000			.def	LOAD_ADDRESS					= VBXE_WINDOW + VBXE_WINDOW_SIZE_4k
-   123 = 8000			.def	SCREEN_RAM						= $8000	; Make sure this is > Mus_Song_End
-   124
-   125 				; Temp debug stuff
-   126 = 0000			.def	DBG_SINGLE_STEP					= $00	; 00 = False else true
-   127 = 0030			.def	MAX_SPRITES_PAL					= $30	; (Previously was $25!)
-   128 = 0018			.def	MAX_SPRITES_NTSC				= $18
-   129
-   130 				; Background clear height, and the ball Y clamp derived from it.
-   131 				; The clear is the single biggest consumer of blitter bandwidth - 320x240 is
-   132 				; 76,800 of the ~166,000 cycles the blitter gets in a PAL frame once overlay
-   133 				; and attribute-map DMA are paid.  Trimming rows off the bottom is the only
-   134 				; lever left that does not touch the 32x32 ball blit.
-   135 				;
-   136 				; BLT_BAKGRND has zoom 8x8, so its height byte moves in 8-pixel steps:
-   137 				;   $1D = 240 rows (full screen)   $1C = 232   $1B = 224   $1A = 216
-   138 				; Y_POS_MAX is derived so the clamp always matches the cleared area.  If these
-   139 				; two ever disagree the balls leave permanent trails in the uncleared strip.
-   140 = 001C			.def	CLEAR_H							= $1C	; Clear height byte -> 232 rows
-   141 = 00E8			.def	CLEAR_ROWS						= [CLEAR_H+1]*8
-   142 = 00C8			.def	Y_POS_MAX						= CLEAR_ROWS-32	; Lowest legal ball Y
-   143
-   144 				; BCB field byte offsets
-   145 = 0000			.def	Src_Adr0						= $00
-   146 = 0001			.def	Src_Adr1						= $01
-   147 = 0002			.def	Src_Adr2						= $02
-   148 = 0006			.def	Dest_Adr0						= $06
-   149 = 0007			.def	Dest_Adr1						= $07
-   150 = 0008			.def	Dest_Adr2						= $08
-   151 = 0014			.def	Blt_Ctrl						= $14
-   152
-   153 				; Title Screen
-   154 = 0011			.def	V_0								= $11	; 1 (Screen code used for Version in loading screen)
-   155 = 0010			.def	V_1								= $10	; 0 (Screen code used for Version in loading screen)
-   156 = 0016			.def	V_2								= $16	; 6 (Screen code used for Version in loading screen)
-   157 = 0000			.def	V_3								= $00	;    (Screen code used for Version in loading screen)
-   158
-   159 				;-----------------------------------------------------------------------------
-   160 				; VBXE Helpers
-   161 				;-----------------------------------------------------------------------------
-   162 					org LOAD_ADDRESS
-   163 3000			.pages 3								; DO NOT go past $3300
-   164 3000				icl 'fileio.lib'
+   119 				;.def	__VBXE_D700__
+   120 = 2000			.def	VBXE_WINDOW						= $2000
+   121 = 1000			.def	VBXE_WINDOW_SIZE_4k				= $1000
+   122 = 2000			.def	VBXE_WINDOW_SIZE_8k				= $2000
+   123 = 3000			.def	LOAD_ADDRESS					= VBXE_WINDOW + VBXE_WINDOW_SIZE_4k
+   124 = 8000			.def	SCREEN_RAM						= $8000	; Make sure this is > Mus_Song_End
+   125
+   126 				; Temp debug stuff
+   127 = 0000			.def	DBG_SINGLE_STEP					= $00	; 00 = False else true
+   128 = 0030			.def	MAX_SPRITES_PAL					= $30	; (Previously was $25!)
+   129 = 0018			.def	MAX_SPRITES_NTSC				= $18
+   130
+   131 				; Background clear height, and the ball Y clamp derived from it.
+   132 				; The clear is the single biggest consumer of blitter bandwidth - 320x240 is
+   133 				; 76,800 of the ~166,000 cycles the blitter gets in a PAL frame once overlay
+   134 				; and attribute-map DMA are paid.  Trimming rows off the bottom is the only
+   135 				; lever left that does not touch the 32x32 ball blit.
+   136 				;
+   137 				; BLT_BAKGRND has zoom 8x8, so its height byte moves in 8-pixel steps:
+   138 				;   $1D = 240 rows (full screen)   $1C = 232   $1B = 224   $1A = 216
+   139 				; Y_POS_MAX is derived so the clamp always matches the cleared area.  If these
+   140 				; two ever disagree the balls leave permanent trails in the uncleared strip.
+   141 = 001C			.def	CLEAR_H							= $1C	; Clear height byte -> 232 rows
+   142 = 00E8			.def	CLEAR_ROWS						= [CLEAR_H+1]*8
+   143 = 00C8			.def	Y_POS_MAX						= CLEAR_ROWS-32	; Lowest legal ball Y
+   144
+   145 				; BCB field byte offsets
+   146 = 0000			.def	Src_Adr0						= $00
+   147 = 0001			.def	Src_Adr1						= $01
+   148 = 0002			.def	Src_Adr2						= $02
+   149 = 0006			.def	Dest_Adr0						= $06
+   150 = 0007			.def	Dest_Adr1						= $07
+   151 = 0008			.def	Dest_Adr2						= $08
+   152 = 0014			.def	Blt_Ctrl						= $14
+   153
+   154 				; Title Screen
+   155 = 0011			.def	V_0								= $11	; 1 (Screen code used for Version in loading screen)
+   156 = 0010			.def	V_1								= $10	; 0 (Screen code used for Version in loading screen)
+   157 = 0016			.def	V_2								= $16	; 6 (Screen code used for Version in loading screen)
+   158 = 0061			.def	V_3								= $61	; a  (Screen code used for Version in loading screen)
+   159
+   160 				;-----------------------------------------------------------------------------
+   161 				; VBXE Helpers
+   162 				;-----------------------------------------------------------------------------
+   163 					org LOAD_ADDRESS
+   164 3000			.pages 3								; DO NOT go past $3300
+   165 3000				icl 'fileio.lib'
 Source: fileio.lib
      1 				;basic CIO commands (ICCOM)
      2 = 0003			CIO_open		equ 3					;OPEN command for IOCB channell
@@ -2361,7 +2362,7 @@ Source: fileio.lib
    231 = 3127 00		FILENAMELNG
    231 = 3128 00 00		TEXTPTR
    231 = 312A 00		LOADSTATUS
-   165 312B				icl 'vbxe_min.asm'					; Use my VBXE_SetPalette2 to load linear palete
+   166 312B				icl 'vbxe_min.asm'					; Use my VBXE_SetPalette2 to load linear palete
 Source: vbxe_min.asm
      1 				; BRACKETS ARE LOAD-BEARING.  MADS binds .not looser than .and, so the
      2 				; unbracketed form ".not .def A .and .not .def B" parses as
@@ -2396,301 +2397,311 @@ Source: vbxe_min.asm
     31 = D653			VBXE_BLITTER_BUSY		equ	VBXE_BASE+$53	; Read
     32 = D654			VBXE_IRQ_CONTROL		equ	VBXE_BASE+$54	; Write
     33 = D654			VBXE_IRQ_STATUS			equ	VBXE_BASE+$54	; Read
-    34 = D655			VBXE_P0					equ	VBXE_BASE+$55
-    35 = D655			VBXE_P1					equ	VBXE_BASE+$55
-    36 = D655			VBXE_P2					equ	VBXE_BASE+$55
-    37 = D655			VBXE_P3					equ	VBXE_BASE+$55
-    38 = D65D			VBXE_MB_CTL				equ	VBXE_BASE+$5D
-    39 = D65E			VBXE_MA_CTL				equ	VBXE_BASE+$5E
-    40 = D65F			VBXE_MA_BSEL			equ	VBXE_BASE+$5F
-    41
-    42 				/* Renamed to match fx1.26-en
-    43 				VBXE_VIDEO_CONTROL		equ	VBXE_BASE+$40	; Write
-    44 				VBXE_CORE_VERSION		equ	VBXE_BASE+$40	; Read
-    45 				VBXE_XDL_ADR0			equ	VBXE_BASE+$41	; Write
-    46 				VBXE_MINOR_REVISION		equ	VBXE_BASE+$41	; Read
-    47 				VBXE_XDL_ADR1			equ	VBXE_BASE+$42
-    48 				VBXE_XDL_ADR2			equ	VBXE_BASE+$43
-    49 				VBXE_CSEL				equ	VBXE_BASE+$44
-    50 				VBXE_PSEL				equ	VBXE_BASE+$45
-    51 				VBXE_CR					equ	VBXE_BASE+$46
-    52 				VBXE_CG					equ	VBXE_BASE+$47
-    53 				VBXE_CB					equ	VBXE_BASE+$48
-    54 				VBXE_COLMASK			equ	VBXE_BASE+$49
-    55 				VBXE_COLCLR				equ	VBXE_BASE+$4A	; Write
-    56 				VBXE_COLDETECT			equ	VBXE_BASE+$4A	; Read
-    57 				VBXE_BL_ADR0			equ	VBXE_BASE+$50	; Write
-    58 				VBXE_BLT_COLLISION_CODE	equ	VBXE_BASE+$50	; Read
-    59 				VBXE_BL_ADR1			equ	VBXE_BASE+$51
-    60 				VBXE_BL_ADR2			equ	VBXE_BASE+$52
-    61 				VBXE_BLITTER_START		equ	VBXE_BASE+$53	; Write
-    62 				VBXE_BLITTER_BUSY		equ	VBXE_BASE+$53	; Read
-    63 				VBXE_IRQ_CONTROL		equ	VBXE_BASE+$54	; Write
-    64 				VBXE_IRQ_STATUS			equ	VBXE_BASE+$54	; Read
-    65 				VBXE_P0					equ	VBXE_BASE+$55
-    66 				VBXE_P1					equ	VBXE_BASE+$55
-    67 				VBXE_P2					equ	VBXE_BASE+$55
-    68 				VBXE_P3					equ	VBXE_BASE+$55
-    69 				VBXE_MEMAC_B_CONTROL	equ	VBXE_BASE+$5D
-    70 				VBXE_MEMAC_CONTROL		equ	VBXE_BASE+$5E	; Write
-    71 				VBXE_MEMAC_CONTROL		equ	VBXE_BASE+$5E	; Read
-    72 				VBXE_MEMAC_BANK_SEL		equ	VBXE_BASE+$5F	; Write
-    73 				VBXE_MEMAC_BANK_SEL		equ	VBXE_BASE+$5F	; Read
-    74 				*/
-    74
-    75
-    76 = 0000			MEMAC_GLOBAL_DISABLE	equ	$00
-    77 = 0080			MEMAC_GLOBAL_ENABLE		equ	$80
-    78
-    79 				;-----------------------------------------------------------------------------
-    80 				; Structures for VBXE
-    81 				;-----------------------------------------------------------------------------
-    82 				.struct BLTBLK	
-    83 = 0000				orgin_ptr .long
-    84 = 0003				ostep_y .word
-    85 = 0005				ostep_x .byte
-    86 = 0006				dest_ptr .long
-    87 = 0009				dstep_y .word
-    88 = 000B				dstep_x .byte
-    89 = 000C				width .word
-    90 = 000E				height .byte
-    91 = 000F				and_mask .byte
-    92 = 0010				xor_mask .byte
-    93 = 0011				col_mask .byte
-    94 = 0012				zoom .byte
-    95 = 0013				pattern .byte
-    96 = 0014				control .byte
-    97 				.ends
-    98
-    99 				;-----------------------------------------------------------------------------
-   100 				; Zero page variables for VBXE
-   101 				;-----------------------------------------------------------------------------
-   102 312B			.zpvar	VBXEBase	.word
-   103 312B			.zpvar	Y_Register	.byte
-   104
-   105 				;-----------------------------------------------------------------------------
-   106 				; Other variables for VBXE
-   107 				;-----------------------------------------------------------------------------
-   108 312B			.var	Pal_ptr		.word
-   109
-   110 				;-----------------------------------------------------------------------------
-   111 				; Macro definitions for VBXE
-   112 				;-----------------------------------------------------------------------------
-   113
-   114 				;-----------------------------------------------------------------------------
-   115 				;vblda	- loads accumulator with VBXE register value
-   116 				;	  use:	vblda	VBXE_REGISTER
-   117
-   118 				; NOTE (__VBXE_AUTO__ mode only): VBXE_BASE is $0000 in this mode, so every
-   119 				; VBXE_xxx equate is already just its register offset ($40-$5F). VBXEBase is
-   120 				; set ONCE by VBXE_Detect (lo=$00, hi=$D6/$D7), so indexing through it costs
-   121 				; a flat 8 cycles/access regardless of which page VBXE lives on - no per-call
-   122 				; self-modifying code. This clobbers Y - callers must not rely on Y surviving
-   123 				; a vblda/vbsta call in auto mode.
-   124 				vblda	.macro
-   125 				.ifdef	__VBXE_AUTO__
-   126 					ldy #<:1
-   127 					lda (VBXEBase),y
-   128 				.else
-   129 					lda :1
-   130 				.endif
-   131 				.endm
-   132
-   133 				;-----------------------------------------------------------------------------
-   134 				;vbsta	- stores accumulator in VBXE register
-   135 				;	  use:	vbvbsta	VBXE_REGISTER
-   136
-   137 				vbsta	.macro
-   138 				.ifdef	__VBXE_AUTO__
-   139 					ldy #<:1
-   140 					sta (VBXEBase),y
-   141 				.else
-   142 					sta.w :1
-   143 				.endif
-   144 				.endm
-   145
-   146 				;-----------------------------------------------------------------------------
-   147 				; Common calls for VBXE
-   148 				;-----------------------------------------------------------------------------
-   149
-   150 				;-----------------------------------------------------------------------------
-   151 				;VBXE_Detect - detects VBXE FX core version 1.07 and above,
-   152 				; and stores VBXE Base address in VBXEBase
-   153 312B			VBXE_Detect
-   154 312B A9 00			lda #$00
-   155 312D A2 D6			ldx #$D6
-   156 312F 8D 40 D6			sta $D640							; Make sure it isn't coincidence
-   157 3132 AD 40 D6			lda $D640
-   158 3135 C9 10			cmp #$10							; Do we have major version here?
-   159 3137 F0 15			beq VBXE_Detected					; If so, then VBXE is detected
-   160 3139 A9 00			lda #$00
-   161 313B E8				inx
-   162 313C 8D 40 D7			sta $D740							; No such luck, try other location
-   163 313F AD 40 D7			lda $D740
-   164 3142 C9 10			cmp #$10
-   165 3144 F0 08			beq VBXE_Detected
-   166 3146 A2 00			ldx #$00							; Not here, so not present or FX core version too low
-   167 3148 86 92			stx VBXEBase+1
-   168 314A 86 91			stx VBXEBase
-   169 314C 38				sec
-   170 314D 60				rts
-   171 314E			VBXE_Detected:
-   172 314E 86 92			stx VBXEBase+1
-   173 3150 A9 00			lda #$00
-   174 3152 85 91			sta VBXEBase
-   175 3154				vblda VBXE_MINOR					; Get core minor version
+    34 = D655			VBXE_P0					equ	VBXE_BASE+$55	; the four OVERLAY PRIORITY registers.  P1-P3
+    35 = D656			VBXE_P1					equ	VBXE_BASE+$56	;   read $55 here until 2026-08-22; they are
+    36 = D657			VBXE_P2					equ	VBXE_BASE+$57	;   four consecutive registers, per Altirra's
+    37 = D658			VBXE_P3					equ	VBXE_BASE+$58	;   vbxe.cpp WriteControl.  Only an active
+    38 																	;   ATTRIBUTE MAP uses P0-P3 (a cell's byte 3
+    39 																	;   picks one); with the map off it is the
+    40 																	;   XDL's OVATT byte 1 that decides.  They
+    41 																	;   power up $00 on real hardware and $FF in
+    42 																	;   Altirra - write P0 explicitly.
+    43 = D65D			VBXE_MB_CTL				equ	VBXE_BASE+$5D
+    44 = D65E			VBXE_MA_CTL				equ	VBXE_BASE+$5E
+    45 = D65F			VBXE_MA_BSEL			equ	VBXE_BASE+$5F
+    46
+    47 				/* Renamed to match fx1.26-en
+    48 				VBXE_VIDEO_CONTROL		equ	VBXE_BASE+$40	; Write
+    49 				VBXE_CORE_VERSION		equ	VBXE_BASE+$40	; Read
+    50 				VBXE_XDL_ADR0			equ	VBXE_BASE+$41	; Write
+    51 				VBXE_MINOR_REVISION		equ	VBXE_BASE+$41	; Read
+    52 				VBXE_XDL_ADR1			equ	VBXE_BASE+$42
+    53 				VBXE_XDL_ADR2			equ	VBXE_BASE+$43
+    54 				VBXE_CSEL				equ	VBXE_BASE+$44
+    55 				VBXE_PSEL				equ	VBXE_BASE+$45
+    56 				VBXE_CR					equ	VBXE_BASE+$46
+    57 				VBXE_CG					equ	VBXE_BASE+$47
+    58 				VBXE_CB					equ	VBXE_BASE+$48
+    59 				VBXE_COLMASK			equ	VBXE_BASE+$49
+    60 				VBXE_COLCLR				equ	VBXE_BASE+$4A	; Write
+    61 				VBXE_COLDETECT			equ	VBXE_BASE+$4A	; Read
+    62 				VBXE_BL_ADR0			equ	VBXE_BASE+$50	; Write
+    63 				VBXE_BLT_COLLISION_CODE	equ	VBXE_BASE+$50	; Read
+    64 				VBXE_BL_ADR1			equ	VBXE_BASE+$51
+    65 				VBXE_BL_ADR2			equ	VBXE_BASE+$52
+    66 				VBXE_BLITTER_START		equ	VBXE_BASE+$53	; Write
+    67 				VBXE_BLITTER_BUSY		equ	VBXE_BASE+$53	; Read
+    68 				VBXE_IRQ_CONTROL		equ	VBXE_BASE+$54	; Write
+    69 				VBXE_IRQ_STATUS			equ	VBXE_BASE+$54	; Read
+    70 				VBXE_P0					equ	VBXE_BASE+$55	; the four OVERLAY PRIORITY registers.  P1-P3
+    71 				VBXE_P1					equ	VBXE_BASE+$56	;   read $55 here until 2026-08-22; they are
+    72 				VBXE_P2					equ	VBXE_BASE+$57	;   four consecutive registers, per Altirra's
+    73 				VBXE_P3					equ	VBXE_BASE+$58	;   vbxe.cpp WriteControl.  Only an active
+    74 																	;   ATTRIBUTE MAP uses P0-P3 (a cell's byte 3
+    75 																	;   picks one); with the map off it is the
+    76 																	;   XDL's OVATT byte 1 that decides.  They
+    77 																	;   power up $00 on real hardware and $FF in
+    78 																	;   Altirra - write P0 explicitly.
+    79 				VBXE_MEMAC_B_CONTROL	equ	VBXE_BASE+$5D
+    80 				VBXE_MEMAC_CONTROL		equ	VBXE_BASE+$5E	; Write
+    81 				VBXE_MEMAC_CONTROL		equ	VBXE_BASE+$5E	; Read
+    82 				VBXE_MEMAC_BANK_SEL		equ	VBXE_BASE+$5F	; Write
+    83 				VBXE_MEMAC_BANK_SEL		equ	VBXE_BASE+$5F	; Read
+    84 				*/
+    84
+    85
+    86 = 0000			MEMAC_GLOBAL_DISABLE	equ	$00
+    87 = 0080			MEMAC_GLOBAL_ENABLE		equ	$80
+    88
+    89 				;-----------------------------------------------------------------------------
+    90 				; Structures for VBXE
+    91 				;-----------------------------------------------------------------------------
+    92 				.struct BLTBLK	
+    93 = 0000				orgin_ptr .long
+    94 = 0003				ostep_y .word
+    95 = 0005				ostep_x .byte
+    96 = 0006				dest_ptr .long
+    97 = 0009				dstep_y .word
+    98 = 000B				dstep_x .byte
+    99 = 000C				width .word
+   100 = 000E				height .byte
+   101 = 000F				and_mask .byte
+   102 = 0010				xor_mask .byte
+   103 = 0011				col_mask .byte
+   104 = 0012				zoom .byte
+   105 = 0013				pattern .byte
+   106 = 0014				control .byte
+   107 				.ends
+   108
+   109 				;-----------------------------------------------------------------------------
+   110 				; Zero page variables for VBXE
+   111 				;-----------------------------------------------------------------------------
+   112 312B			.zpvar	VBXEBase	.word
+   113 312B			.zpvar	Y_Register	.byte
+   114
+   115 				;-----------------------------------------------------------------------------
+   116 				; Other variables for VBXE
+   117 				;-----------------------------------------------------------------------------
+   118 312B			.var	Pal_ptr		.word
+   119
+   120 				;-----------------------------------------------------------------------------
+   121 				; Macro definitions for VBXE
+   122 				;-----------------------------------------------------------------------------
+   123
+   124 				;-----------------------------------------------------------------------------
+   125 				;vblda	- loads accumulator with VBXE register value
+   126 				;	  use:	vblda	VBXE_REGISTER
+   127
+   128 				; NOTE (__VBXE_AUTO__ mode only): VBXE_BASE is $0000 in this mode, so every
+   129 				; VBXE_xxx equate is already just its register offset ($40-$5F). VBXEBase is
+   130 				; set ONCE by VBXE_Detect (lo=$00, hi=$D6/$D7), so indexing through it costs
+   131 				; a flat 8 cycles/access regardless of which page VBXE lives on - no per-call
+   132 				; self-modifying code. This clobbers Y - callers must not rely on Y surviving
+   133 				; a vblda/vbsta call in auto mode.
+   134 				vblda	.macro
+   135 				.ifdef	__VBXE_AUTO__
+   136 					ldy #<:1
+   137 					lda (VBXEBase),y
+   138 				.else
+   139 					lda :1
+   140 				.endif
+   141 				.endm
+   142
+   143 				;-----------------------------------------------------------------------------
+   144 				;vbsta	- stores accumulator in VBXE register
+   145 				;	  use:	vbvbsta	VBXE_REGISTER
+   146
+   147 				vbsta	.macro
+   148 				.ifdef	__VBXE_AUTO__
+   149 					ldy #<:1
+   150 					sta (VBXEBase),y
+   151 				.else
+   152 					sta.w :1
+   153 				.endif
+   154 				.endm
+   155
+   156 				;-----------------------------------------------------------------------------
+   157 				; Common calls for VBXE
+   158 				;-----------------------------------------------------------------------------
+   159
+   160 				;-----------------------------------------------------------------------------
+   161 				;VBXE_Detect - detects VBXE FX core version 1.07 and above,
+   162 				; and stores VBXE Base address in VBXEBase
+   163 312B			VBXE_Detect
+   164 312B A9 00			lda #$00
+   165 312D A2 D6			ldx #$D6
+   166 312F 8D 40 D6			sta $D640							; Make sure it isn't coincidence
+   167 3132 AD 40 D6			lda $D640
+   168 3135 C9 10			cmp #$10							; Do we have major version here?
+   169 3137 F0 15			beq VBXE_Detected					; If so, then VBXE is detected
+   170 3139 A9 00			lda #$00
+   171 313B E8				inx
+   172 313C 8D 40 D7			sta $D740							; No such luck, try other location
+   173 313F AD 40 D7			lda $D740
+   174 3142 C9 10			cmp #$10
+   175 3144 F0 08			beq VBXE_Detected
+   176 3146 A2 00			ldx #$00							; Not here, so not present or FX core version too low
+   177 3148 86 92			stx VBXEBase+1
+   178 314A 86 91			stx VBXEBase
+   179 314C 38				sec
+   180 314D 60				rts
+   181 314E			VBXE_Detected:
+   182 314E 86 92			stx VBXEBase+1
+   183 3150 A9 00			lda #$00
+   184 3152 85 91			sta VBXEBase
+   185 3154				vblda VBXE_MINOR					; Get core minor version
 Macro: VBLDA [Source: vbxe_min.asm]
      5 3154 AD 41 D6			lda VBXE_MINOR
 Source: vbxe_min.asm
-   176 3157 18				clc									; X - page of VBXE
-   177 3158 60				rts
-   178
-   179 				;-----------------------------------------------------------------------------
-   180 				; VBXE_SetPalette2 - sets palette
-   181 				;	A			- palette number
-   182 				;	Y_Register	- palette pointer - Data MUST be page aligned
-   183 				; NOTE: This code can run from ROM
-   184 				;       The palette is stored as 256 RGB triplets
-   185 				; NOTE (__VBXE_AUTO__ mode): the CR/CG/CB stores below use plain sta.w, not
-   186 				; vbsta - this loop needs Y as its data index every iteration, and vbsta's
-   187 				; (VBXEBase),Y addressing would clobber it every store. Instead the high
-   188 				; byte of all nine store operands is patched ONCE per call (self-modifying,
-   189 				; but off the hot path) so the loop itself runs at plain absolute-store cost.
-   190 3159			VBXE_SetPalette2
-   191 3159				vbsta VBXE_PSEL						; Set Palette 1
+   186 3157 18				clc									; X - page of VBXE
+   187 3158 60				rts
+   188
+   189 				;-----------------------------------------------------------------------------
+   190 				; VBXE_SetPalette2 - sets palette
+   191 				;	A			- palette number
+   192 				;	Y_Register	- palette pointer - Data MUST be page aligned
+   193 				; NOTE: This code can run from ROM
+   194 				;       The palette is stored as 256 RGB triplets
+   195 				; NOTE (__VBXE_AUTO__ mode): the CR/CG/CB stores below use plain sta.w, not
+   196 				; vbsta - this loop needs Y as its data index every iteration, and vbsta's
+   197 				; (VBXEBase),Y addressing would clobber it every store. Instead the high
+   198 				; byte of all nine store operands is patched ONCE per call (self-modifying,
+   199 				; but off the hot path) so the loop itself runs at plain absolute-store cost.
+   200 3159			VBXE_SetPalette2
+   201 3159				vbsta VBXE_PSEL						; Set Palette 1
 Macro: VBSTA [Source: vbxe_min.asm]
      5 3159 8D 45 D6			sta.w VBXE_PSEL
 Source: vbxe_min.asm
-   192 315C A9 00			lda #$00
-   193 315E				vbsta VBXE_CSEL						; Start at colour 0
+   202 315C A9 00			lda #$00
+   203 315E				vbsta VBXE_CSEL						; Start at colour 0
 Macro: VBSTA [Source: vbxe_min.asm]
      5 315E 8D 44 D6			sta.w VBXE_CSEL
 Source: vbxe_min.asm
+   204
+   205 				.ifdef	__VBXE_AUTO__
+   206 					lda VBXEBase+1
+   207 					sta SP2_CR1							; SP2_xxN labels equ *-1 to the store's
+   208 					sta SP2_CG1							; high-byte position already - no +1
+   209 					sta SP2_CB1
+   210 					sta SP2_CR2
+   211 					sta SP2_CG2
+   212 					sta SP2_CB2
+   213 					sta SP2_CR3
+   214 					sta SP2_CG3
+   215 					sta SP2_CB3
+   216 					lda #$00							; Patching above clobbered A - restore it,
+   217 				.endif									; tay below needs #$00 to zero the loop index
+   218
+   219 3161 A8				tay
+   220 3162 B1 93		LoadPal1_1 lda (Y_Register),y
+   221 3164 8D 46 D6			sta.w VBXE_CR						; Set the red component
+   222 = 3166			SP2_CR1	equ *-1
+   223 3167 C8				iny
+   224 3168 F0 3B			beq OverFlow1						; Since 256 / 3 is not even, we must skip to next section and resume at CG
+   225 316A B1 93			lda (Y_Register),y
+   226 316C 8D 47 D6			sta.w VBXE_CG						; Set the green component
+   227 = 316E			SP2_CG1	equ *-1
+   228 316F C8				iny
+   229 3170 B1 93			lda (Y_Register),y
+   230 3172 8D 48 D6			sta.w VBXE_CB						; Set the blue component and increment CSEL
+   231 = 3174			SP2_CB1	equ *-1
+   232 3175 C8				iny
+   233 3176 D0 EA			bne LoadPal1_1						; Copy a page
+   234 3178 B1 93		LoadPal1_2 lda (Y_Register),y
+   235 317A 8D 46 D6			sta.w VBXE_CR						; Set the red component
+   236 = 317C			SP2_CR2	equ *-1
+   237 317D C8				iny
+   238 317E F0 10			beq LoadPal1_3
+   239 3180			LP1_2_G
+   240 3180 B1 93			lda (Y_Register),y
+   241 3182 8D 47 D6			sta.w VBXE_CG						; Set the green component
+   242 = 3184			SP2_CG2	equ *-1
+   243 3185 C8				iny
+   244 3186 F0 22			beq OverFlow2						; Since 256 / 3 is not even, we must skip to next section and resume at CB
+   245 3188 B1 93			lda (Y_Register),y
+   246 318A 8D 48 D6			sta.w VBXE_CB						; Set the blue component and increment CSEL
+   247 = 318C			SP2_CB2	equ *-1
+   248 318D C8				iny
+   249 318E D0 E8			bne LoadPal1_2						; Copy a page
+   250 3190 B1 93		LoadPal1_3 lda (Y_Register),y
+   251 3192 8D 46 D6			sta.w VBXE_CR						; Set the red component
+   252 = 3194			SP2_CR3	equ *-1
+   253 3195 C8				iny
+   254 3196 B1 93			lda (Y_Register),y
+   255 3198 8D 47 D6			sta.w VBXE_CG						; Set the green component
+   256 = 319A			SP2_CG3	equ *-1
+   257 319B C8				iny
+   258 319C			LP1_3_B
+   259 319C B1 93			lda (Y_Register),y
+   260 319E 8D 48 D6			sta.w VBXE_CB						; Set the blue component and increment CSEL
+   261 = 31A0			SP2_CB3	equ *-1
+   262 31A1 C8				iny
+   263 31A2 D0 EC			bne LoadPal1_3						; Copy a page
+   264 31A4 60				rts
+   265
+   266 31A5			OverFlow1
+   267 31A5 E6 94			inc Y_Register + 1
+   268 31A7 4C 80 31			jmp LP1_2_G
+   269 31AA			OverFlow2
+   270 31AA E6 94			inc Y_Register + 1
+   271 31AC 4C 9C 31			jmp LP1_3_B
+   271 = 0091			VBXEBASE
+   271 = 0093			Y_REGISTER
+   271 = 31AF 00 00		PAL_PTR
+   167
+   168 				;-----------------------------------------------------------------------------
+   169 				; Clean up and exit based on LoadStatus
+   170 				;-----------------------------------------------------------------------------
+   171 31B1			Cleanup_Exit
+   172 31B1 20 09 44			jsr music.silence					; Stop music
+   173
+   174 31B4 A9 00			lda #$00							; Don't display anything during exit
+   175 31B6 8D 2F 02			sta SDMCTL
+   176 31B9 8D C5 02			sta COLOR1
+   177 31BC 2C 0B D4			bit VCOUNT							; Wait for VSYNC so screen turns off
+   178 31BF 30 FB			bmi *-3
+   179 31C1 2C 0B D4			bit VCOUNT
+   180 31C4 10 FB			bpl *-3
+   181
+   182 31C6 A9 00			lda #MEMAC_GLOBAL_DISABLE			; USE CPU address space
+   183 31C8 8D 5F D6			sta VBXE_MA_BSEL
+   184 31CB 8D 40 D6			sta VBXE_VIDEO_CONTROL				; Disable XDL
+   185
+   186 31CE AD 81 04			lda CRSINH_OLD
+   187 31D1 8D F0 02			sta CRSINH							; Restore CRSINH
+   188
+   189 31D4 AD 82 04			lda LMARGIN_OLD
+   190 31D7 85 52			sta LMARGIN							; Restore LMARGIN
+   191
+   192 31D9 AD 83 04			lda COLOR1_OLD
+   193 31DC 8D C5 02			sta COLOR1							; Restore COLOR1
    194
-   195 				.ifdef	__VBXE_AUTO__
-   196 					lda VBXEBase+1
-   197 					sta SP2_CR1							; SP2_xxN labels equ *-1 to the store's
-   198 					sta SP2_CG1							; high-byte position already - no +1
-   199 					sta SP2_CB1
-   200 					sta SP2_CR2
-   201 					sta SP2_CG2
-   202 					sta SP2_CB2
-   203 					sta SP2_CR3
-   204 					sta SP2_CG3
-   205 					sta SP2_CB3
-   206 					lda #$00							; Patching above clobbered A - restore it,
-   207 				.endif									; tay below needs #$00 to zero the loop index
+   195 31DF AD 84 04			lda COLOR2_OLD
+   196 31E2 8D C6 02			sta COLOR2							; Restore COLOR2
+   197
+   198 31E5 AD 85 04			lda SDLSTL_OLD
+   199 31E8 8D 30 02			sta SDLSTL							; Restore SDLSTL
+   200
+   201 31EB AD 86 04			lda SDLSTH_OLD
+   202 31EE 8D 31 02			sta SDLSTL+1						; Restore SDLSTH
+   203
+   204 31F1 A9 FF			lda #$FF
+   205 31F3 8D FC 02			sta CH								; Clear last key pressed
+   206
+   207 31F6 6C 0A 00			jmp (DOSVEC)						; Return to DOS
    208
-   209 3161 A8				tay
-   210 3162 B1 93		LoadPal1_1 lda (Y_Register),y
-   211 3164 8D 46 D6			sta.w VBXE_CR						; Set the red component
-   212 = 3166			SP2_CR1	equ *-1
-   213 3167 C8				iny
-   214 3168 F0 3B			beq OverFlow1						; Since 256 / 3 is not even, we must skip to next section and resume at CG
-   215 316A B1 93			lda (Y_Register),y
-   216 316C 8D 47 D6			sta.w VBXE_CG						; Set the green component
-   217 = 316E			SP2_CG1	equ *-1
-   218 316F C8				iny
-   219 3170 B1 93			lda (Y_Register),y
-   220 3172 8D 48 D6			sta.w VBXE_CB						; Set the blue component and increment CSEL
-   221 = 3174			SP2_CB1	equ *-1
-   222 3175 C8				iny
-   223 3176 D0 EA			bne LoadPal1_1						; Copy a page
-   224 3178 B1 93		LoadPal1_2 lda (Y_Register),y
-   225 317A 8D 46 D6			sta.w VBXE_CR						; Set the red component
-   226 = 317C			SP2_CR2	equ *-1
-   227 317D C8				iny
-   228 317E F0 10			beq LoadPal1_3
-   229 3180			LP1_2_G
-   230 3180 B1 93			lda (Y_Register),y
-   231 3182 8D 47 D6			sta.w VBXE_CG						; Set the green component
-   232 = 3184			SP2_CG2	equ *-1
-   233 3185 C8				iny
-   234 3186 F0 22			beq OverFlow2						; Since 256 / 3 is not even, we must skip to next section and resume at CB
-   235 3188 B1 93			lda (Y_Register),y
-   236 318A 8D 48 D6			sta.w VBXE_CB						; Set the blue component and increment CSEL
-   237 = 318C			SP2_CB2	equ *-1
-   238 318D C8				iny
-   239 318E D0 E8			bne LoadPal1_2						; Copy a page
-   240 3190 B1 93		LoadPal1_3 lda (Y_Register),y
-   241 3192 8D 46 D6			sta.w VBXE_CR						; Set the red component
-   242 = 3194			SP2_CR3	equ *-1
-   243 3195 C8				iny
-   244 3196 B1 93			lda (Y_Register),y
-   245 3198 8D 47 D6			sta.w VBXE_CG						; Set the green component
-   246 = 319A			SP2_CG3	equ *-1
-   247 319B C8				iny
-   248 319C			LP1_3_B
-   249 319C B1 93			lda (Y_Register),y
-   250 319E 8D 48 D6			sta.w VBXE_CB						; Set the blue component and increment CSEL
-   251 = 31A0			SP2_CB3	equ *-1
-   252 31A1 C8				iny
-   253 31A2 D0 EC			bne LoadPal1_3						; Copy a page
-   254 31A4 60				rts
-   255
-   256 31A5			OverFlow1
-   257 31A5 E6 94			inc Y_Register + 1
-   258 31A7 4C 80 31			jmp LP1_2_G
-   259 31AA			OverFlow2
-   260 31AA E6 94			inc Y_Register + 1
-   261 31AC 4C 9C 31			jmp LP1_3_B
-   261 = 0091			VBXEBASE
-   261 = 0093			Y_REGISTER
-   261 = 31AF 00 00		PAL_PTR
-   166
-   167 				;-----------------------------------------------------------------------------
-   168 				; Clean up and exit based on LoadStatus
-   169 				;-----------------------------------------------------------------------------
-   170 31B1			Cleanup_Exit
-   171 31B1 20 09 44			jsr music.silence					; Stop music
-   172
-   173 31B4 A9 00			lda #$00							; Don't display anything during exit
-   174 31B6 8D 2F 02			sta SDMCTL
-   175 31B9 8D C5 02			sta COLOR1
-   176 31BC 2C 0B D4			bit VCOUNT							; Wait for VSYNC so screen turns off
-   177 31BF 30 FB			bmi *-3
-   178 31C1 2C 0B D4			bit VCOUNT
-   179 31C4 10 FB			bpl *-3
-   180
-   181 31C6 A9 00			lda #MEMAC_GLOBAL_DISABLE			; USE CPU address space
-   182 31C8 8D 5F D6			sta VBXE_MA_BSEL
-   183 31CB 8D 40 D6			sta VBXE_VIDEO_CONTROL				; Disable XDL
-   184
-   185 31CE AD 81 04			lda CRSINH_OLD
-   186 31D1 8D F0 02			sta CRSINH							; Restore CRSINH
-   187
-   188 31D4 AD 82 04			lda LMARGIN_OLD
-   189 31D7 85 52			sta LMARGIN							; Restore LMARGIN
-   190
-   191 31D9 AD 83 04			lda COLOR1_OLD
-   192 31DC 8D C5 02			sta COLOR1							; Restore COLOR1
-   193
-   194 31DF AD 84 04			lda COLOR2_OLD
-   195 31E2 8D C6 02			sta COLOR2							; Restore COLOR2
-   196
-   197 31E5 AD 85 04			lda SDLSTL_OLD
-   198 31E8 8D 30 02			sta SDLSTL							; Restore SDLSTL
-   199
-   200 31EB AD 86 04			lda SDLSTH_OLD
-   201 31EE 8D 31 02			sta SDLSTL+1						; Restore SDLSTH
-   202
-   203 31F1 A9 FF			lda #$FF
-   204 31F3 8D FC 02			sta CH								; Clear last key pressed
-   205
-   206 31F6 6C 0A 00			jmp (DOSVEC)						; Return to DOS
-   207
-   208 31F9			Wait_For_Key_Exit
-   209 31F9 A9 FF			lda #$FF
-   210 31FB 8D FC 02			sta CH								; Clear last key pressed
-   211 31FE			Wait_For_Key_Exit_L1
-   212 31FE AD FC 02			lda CH
-   213 3201 C9 FF			cmp #$FF
-   214 3203 F0 F9			beq Wait_For_Key_Exit_L1			; Wait for Key Press
-   215 3205 60				rts									; Exit on  Key Press
-   216 3206			.endpg
-   217
-   218 				; Multi-stage loader & program initialization code begins here
-   219 3206				icl 'init_vbxe.asm'
+   209 31F9			Wait_For_Key_Exit
+   210 31F9 A9 FF			lda #$FF
+   211 31FB 8D FC 02			sta CH								; Clear last key pressed
+   212 31FE			Wait_For_Key_Exit_L1
+   213 31FE AD FC 02			lda CH
+   214 3201 C9 FF			cmp #$FF
+   215 3203 F0 F9			beq Wait_For_Key_Exit_L1			; Wait for Key Press
+   216 3205 60				rts									; Exit on  Key Press
+   217 3206			.endpg
+   218
+   219 				; Multi-stage loader & program initialization code begins here
+   220 3206				icl 'init_vbxe.asm'
 Source: init_vbxe.asm
      1 				;-----------------------------------------------------------------------------
      2 				; Initialization
@@ -2864,11 +2875,11 @@ Source: init_vbxe.asm
    170 34C4 7C 00 00 00 00 00 + 	.byte $7C,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$7C
    171 34EC 41 52 52 52 52 52 + 	.byte $41,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$52,$44
    172 3514			Intro_Text_Message
-   173 3514 7C 34 68 69 73 00 + 	.sb $7C,'This demo was inspired by an STE Demo ',$7C
+   173 3514 7C 34 68 69 73 00 + 	.sb $7C,'This code was inspired by an STE Demo ',$7C
    174 353C 7C 00 77 77 77 0E + 	.sb $7C,' www.youtube.com/watch?v=x1ekLXdo-2c  ',$7C
    175 3564 7C 00 12 14 00 13 + 	.sb $7C,' 24 32x32 objects 320x256x 16 @ 50 Hz ',$7C
-   176 358C 7C 29 00 6D 61 6E + 	.sb $7C,'I managed to get quite a bit more!    ',$7C
-   177 35B4 7C 00 14 18 00 13 + 	.sb $7C,' 48 32x32 objects 320x240x256 @ 50 Hz ',$7C
+   176 358C 7C 00 29 00 77 61 + 	.sb $7C,' I wanted to really push the VBXE so  ',$7C
+   177 35B4 7C 00 2C 65 74 07 + 	.sb $7C," Let's do double that at 256 colours  ",$7C
    178 35DC 7C 00 00 00 00 00 + 	.sb $7C,'                                      ',$7C
    179 3604 7C 36 69 64 65 6F + 	.sb $7C,'Video is 3 hardware layers overlaid:  ',$7C
    180 362C 7C 00 21 2E 34 29 + 	.sb $7C,' ANTIC Displays 320*240 monochrome BG ',$7C
@@ -3471,1025 +3482,1026 @@ Source: bcbs.asm
    664 332F 30 72 65 73 73 00 + 	.sb 'Press any key to start the demo  '
    665 				.endp
    666 02E2-02E3> 00 33			ini Load_Background
-   220
-   221 					org LOAD_ADDRESS + $300				; Libraries live above
-   222 				;-----------------------------------------------------------------------------
-   223 				; Main loop
-   224 				;-----------------------------------------------------------------------------
-   225 3300			main
-   226 				; Setup RMT
-   227 3300-37E0> A2 18			ldx #<music.module
-   228 3302 A0 47			ldy #>music.module
-   229 3304 A9 00			lda #$00
-   230 3306 20 00 44			jsr music.init_song
-   231
-   232 3309 A9 00			lda #$00
-   233 330B 85 8A			sta Do_Motion
-   234
-   235 330D A9 30			lda #MAX_SPRITES_PAL
-   236 330F 85 8B			sta Num_Sprites
-   237
-   238 3311 A9 00			lda #$00							; Setup VBXE for displaying picture data
-   239 3313 8D 41 D6			sta VBXE_XDL_ADR0					; But don't show the overlay just yet!
-   240 3316 8D 43 D6			sta VBXE_XDL_ADR2
-   241 3319 A9 04			lda #$04
-   242 331B 8D 42 D6			sta VBXE_XDL_ADR1
-   243
-   244 331E A9 01			lda #$01
-   245 3320 8D 88 04			sta Colour_Map_On					; XDL_Attribute (Colour Map on) is the active XDL
-   246
-   247 3323 A9 00			lda #$00
-   248 3325 8D C6 02			sta COLOR2							; Set Playfield Black
-   249 3328 20 3E 36			jsr Setup_DisplayList
-   250 332B 20 7E 35			jsr Wait_For_Sync
-   251
-   252 332E A9 03			lda #%00000011						; XDL,XCOLOR Enabled and transparent color index 0
-   253 3330 8D 40 D6			sta VBXE_VIDEO_CONTROL
-   254
-   255 3333 A9 FF			lda #$FF							; Must set priority when using Attribute Map
-   256 3335 8D 55 D6			sta VBXE_P0							; because VBXE defaults PO-P$ to #$00 on power-up
-   257
-   258 				; Pre-fill both screen buffers with the background before animation starts
-   259 3338 20 0E 35			jsr Flip_Screen
-   260 333B 20 A9 35			jsr Clear_Screen					; Draw background
-   261 333E 20 0E 35			jsr Flip_Screen
-   262 3341 20 A9 35			jsr Clear_Screen					; Draw background
-   263
-   264 3344 20 56 36			jsr Generate_Colour_Map				; So we don't have a boring monochrome background
-   265
-   266 3347 20 D1 34			jsr Init_Objects					; Initialise all sprite structs
-   267
-   268 				; Point the buffer to the currently being displayed screen
-   269 334A A9 80			lda #$80							; Bank $00 with global enable (XDL lives in bank $00)
-   270 334C 8D 5F D6			sta VBXE_MA_BSEL
-   271
-   272 334F AD 05 24			lda VBXE_WINDOW + $405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
-   273 3352 49 06			eor #$06							; Flip between $02 ($020000) and $04 ($040000)
-   274 3354 8D 05 24			sta VBXE_WINDOW + $405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
-   275
-   276 				; Draw the initial bobs to the screen being displayed
-   277 3357 20 F6 33			jsr Set_Positions					; Update positions, bounce, write BCBs, blit all sprites
-   278
-   279 				; Set it back
-   280 335A A9 80			lda #$80							; Bank $00 with global enable (XDL lives in bank $00)
-   281 335C 8D 5F D6			sta VBXE_MA_BSEL
-   282
-   283 335F AD 05 24			lda VBXE_WINDOW + $405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
-   284 3362 49 06			eor #$06							; Flip between $02 ($020000) and $04 ($040000)
-   285 3364 8D 05 24			sta VBXE_WINDOW + $405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
-   286
-   287 3367 A9 64			lda #$64							; Delay animation starting by $64 frames (2 PAL seconds)
-   288 3369 85 80			sta Reg1
-   289
-   290 336B			Delay_Start
-   291 336B 20 03 44			jsr music.play						; Play a frame of music
-   292 336E 20 7E 35			jsr Wait_For_Sync
-   293 3371 C6 80			dec Reg1
-   294 3373 D0 F6			bne Delay_Start
-   295
-   296 3375 AD 87 04			lda Video_Flag
-   297 3378 F0 04			beq Set_Do_Motion					; If PAL skip next 2 lines
-   298
-   299 337A A9 18			lda #MAX_SPRITES_NTSC				; Else limit # of sprites being shown
-   300 337C 85 8B			sta Num_Sprites
-   301
-   302 337E			Set_Do_Motion
-   303 337E A9 01			lda #$01
-   304 3380 85 8A			sta Do_Motion						; Allow positions to update when blitting
-   305
+   221
+   222 					org LOAD_ADDRESS + $300				; Libraries live above
+   223 				;-----------------------------------------------------------------------------
+   224 				; Main loop
+   225 				;-----------------------------------------------------------------------------
+   226 3300			main
+   227 				; Setup RMT
+   228 3300-37E0> A2 18			ldx #<music.module
+   229 3302 A0 47			ldy #>music.module
+   230 3304 A9 00			lda #$00
+   231 3306 20 00 44			jsr music.init_song
+   232
+   233 3309 A9 00			lda #$00
+   234 330B 85 8A			sta Do_Motion
+   235
+   236 330D A9 30			lda #MAX_SPRITES_PAL
+   237 330F 85 8B			sta Num_Sprites
+   238
+   239 3311 A9 00			lda #$00							; Setup VBXE for displaying picture data
+   240 3313 8D 41 D6			sta VBXE_XDL_ADR0					; But don't show the overlay just yet!
+   241 3316 8D 43 D6			sta VBXE_XDL_ADR2
+   242 3319 A9 04			lda #$04
+   243 331B 8D 42 D6			sta VBXE_XDL_ADR1
+   244
+   245 331E A9 01			lda #$01
+   246 3320 8D 88 04			sta Colour_Map_On					; XDL_Attribute (Colour Map on) is the active XDL
+   247
+   248 3323 A9 00			lda #$00
+   249 3325 8D C6 02			sta COLOR2							; Set Playfield Black
+   250 3328 20 3E 36			jsr Setup_DisplayList
+   251 332B 20 7E 35			jsr Wait_For_Sync
+   252
+   253 332E A9 03			lda #%00000011						; XDL,XCOLOR Enabled and transparent color index 0
+   254 3330 8D 40 D6			sta VBXE_VIDEO_CONTROL
+   255
+   256 3333 A9 FF			lda #$FF							; Must set priority when using Attribute Map
+   257 3335 8D 55 D6			sta VBXE_P0							; because VBXE defaults PO-P$ to #$00 on power-up
+   258
+   259 				; Pre-fill both screen buffers with the background before animation starts
+   260 3338 20 0E 35			jsr Flip_Screen
+   261 333B 20 A9 35			jsr Clear_Screen					; Draw background
+   262 333E 20 0E 35			jsr Flip_Screen
+   263 3341 20 A9 35			jsr Clear_Screen					; Draw background
+   264
+   265 3344 20 56 36			jsr Generate_Colour_Map				; So we don't have a boring monochrome background
+   266
+   267 3347 20 D1 34			jsr Init_Objects					; Initialise all sprite structs
+   268
+   269 				; Point the buffer to the currently being displayed screen
+   270 334A A9 80			lda #$80							; Bank $00 with global enable (XDL lives in bank $00)
+   271 334C 8D 5F D6			sta VBXE_MA_BSEL
+   272
+   273 334F AD 05 24			lda VBXE_WINDOW + $405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
+   274 3352 49 06			eor #$06							; Flip between $02 ($020000) and $04 ($040000)
+   275 3354 8D 05 24			sta VBXE_WINDOW + $405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
+   276
+   277 				; Draw the initial bobs to the screen being displayed
+   278 3357 20 F6 33			jsr Set_Positions					; Update positions, bounce, write BCBs, blit all sprites
+   279
+   280 				; Set it back
+   281 335A A9 80			lda #$80							; Bank $00 with global enable (XDL lives in bank $00)
+   282 335C 8D 5F D6			sta VBXE_MA_BSEL
+   283
+   284 335F AD 05 24			lda VBXE_WINDOW + $405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
+   285 3362 49 06			eor #$06							; Flip between $02 ($020000) and $04 ($040000)
+   286 3364 8D 05 24			sta VBXE_WINDOW + $405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
+   287
+   288 3367 A9 64			lda #$64							; Delay animation starting by $64 frames (2 PAL seconds)
+   289 3369 85 80			sta Reg1
+   290
+   291 336B			Delay_Start
+   292 336B 20 03 44			jsr music.play						; Play a frame of music
+   293 336E 20 7E 35			jsr Wait_For_Sync
+   294 3371 C6 80			dec Reg1
+   295 3373 D0 F6			bne Delay_Start
+   296
+   297 3375 AD 87 04			lda Video_Flag
+   298 3378 F0 04			beq Set_Do_Motion					; If PAL skip next 2 lines
+   299
+   300 337A A9 18			lda #MAX_SPRITES_NTSC				; Else limit # of sprites being shown
+   301 337C 85 8B			sta Num_Sprites
+   302
+   303 337E			Set_Do_Motion
+   304 337E A9 01			lda #$01
+   305 3380 85 8A			sta Do_Motion						; Allow positions to update when blitting
    306
-   307 3382			Main_Loop
-   308 3382 A9 00			lda #$00
-   309 3384 85 4D			sta ATRACT							; Disable Screensaver
-   310
-   311 				; Do all the work
-   312 3386 20 03 44			jsr music.play						; Play a frame of music
-   313 3389 20 F6 33			jsr Set_Positions					; Update positions, bounce, write BCBs, blit all sprites
-   314 338C 20 0E 35			jsr Flip_Screen						; Swap buffers
-   315 338F 20 A9 35			jsr Clear_Screen					; Redraw background
-   316
-   317 				; Work done -wait for vertical synch before looping again
-   318 3392			W_Synch_0
-   319 3392 20 7E 35			jsr Wait_For_Sync					; Wait for VSYNC, Q quits
-   320
+   307
+   308 3382			Main_Loop
+   309 3382 A9 00			lda #$00
+   310 3384 85 4D			sta ATRACT							; Disable Screensaver
+   311
+   312 				; Do all the work
+   313 3386 20 03 44			jsr music.play						; Play a frame of music
+   314 3389 20 F6 33			jsr Set_Positions					; Update positions, bounce, write BCBs, blit all sprites
+   315 338C 20 0E 35			jsr Flip_Screen						; Swap buffers
+   316 338F 20 A9 35			jsr Clear_Screen					; Redraw background
+   317
+   318 				; Work done -wait for vertical synch before looping again
+   319 3392			W_Synch_0
+   320 3392 20 7E 35			jsr Wait_For_Sync					; Wait for VSYNC, Q quits
    321
-   322 3395 A9 FF			lda #$FF
-   323 3397 8D FC 02			sta CH
-   324 339A A9 00			lda #DBG_SINGLE_STEP
-   325 339C F0 0F			beq Dont_Wait_Space_0
-   326 339E			Wait_Space_0
-   327 339E A9 00			lda #$00
-   328 33A0 85 4D			sta ATRACT							; Disable screensaver
-   329 33A2 AD FC 02			lda CH
-   330 33A5 C9 2F			cmp #$2F							; Press Q to quit
-   331 33A7 F0 07			beq Exit
-   332 33A9 C9 21			cmp #$21							; Press Space to start
-   333 33AB D0 F1			bne Wait_Space_0
-   334 33AD			Dont_Wait_Space_0
-   335 33AD 4C 82 33			jmp Main_Loop						; Animate forever
-   336
-   337 				; This is where we exit
-   338 33B0			Exit
-   339 33B0 A9 FF			lda #$FF
-   340 33B2 8D FC 02			sta CH								; Clear last key pressed
-   341
-   342 33B5 A9 00			lda #$00
-   343 33B7 8D 40 D6			sta VBXE_VIDEO_CONTROL				; Disable XDL
-   344 33BA A9 00			lda #$00
-   345 33BC 8D 5F D6			sta VBXE_MA_BSEL					; Restore main memory (and disable VBXE memory window at VBXE_WINDOW)
-   346
-   347 33BF 6C 0A 00			jmp (DOSVEC)						; Good bye ;)
-   348
-   349 				;-----------------------------------------------------------------------------
-   350 				; Subroutines BEGIN
-   351 				;-----------------------------------------------------------------------------
+   322
+   323 3395 A9 FF			lda #$FF
+   324 3397 8D FC 02			sta CH
+   325 339A A9 00			lda #DBG_SINGLE_STEP
+   326 339C F0 0F			beq Dont_Wait_Space_0
+   327 339E			Wait_Space_0
+   328 339E A9 00			lda #$00
+   329 33A0 85 4D			sta ATRACT							; Disable screensaver
+   330 33A2 AD FC 02			lda CH
+   331 33A5 C9 2F			cmp #$2F							; Press Q to quit
+   332 33A7 F0 07			beq Exit
+   333 33A9 C9 21			cmp #$21							; Press Space to start
+   334 33AB D0 F1			bne Wait_Space_0
+   335 33AD			Dont_Wait_Space_0
+   336 33AD 4C 82 33			jmp Main_Loop						; Animate forever
+   337
+   338 				; This is where we exit
+   339 33B0			Exit
+   340 33B0 A9 FF			lda #$FF
+   341 33B2 8D FC 02			sta CH								; Clear last key pressed
+   342
+   343 33B5 A9 00			lda #$00
+   344 33B7 8D 40 D6			sta VBXE_VIDEO_CONTROL				; Disable XDL
+   345 33BA A9 00			lda #$00
+   346 33BC 8D 5F D6			sta VBXE_MA_BSEL					; Restore main memory (and disable VBXE memory window at VBXE_WINDOW)
+   347
+   348 33BF 6C 0A 00			jmp (DOSVEC)						; Good bye ;)
+   349
+   350 				;-----------------------------------------------------------------------------
+   351 				; Subroutines BEGIN
    352 				;-----------------------------------------------------------------------------
-   353 				; Reverse_X - 2's complement negate of Delta_X_Sign:Delta_X:Delta_X_Frac
-   354 				; X = ball index
-   355 				;-----------------------------------------------------------------------------
-   356 33C2			Reverse_X
-   357 33C2 38				sec
-   358 33C3 A9 00			lda #$00
-   359 33C5 FD 80 56			sbc Bob_Delta_X_Frac,x
-   360 33C8 9D 80 56			sta Bob_Delta_X_Frac,x
-   361 33CB A9 00			lda #$00
-   362 33CD FD C0 56			sbc Bob_Delta_X,x
-   363 33D0 9D C0 56			sta Bob_Delta_X,x
-   364 33D3 BD 40 56			lda Bob_Delta_X_Sign,x
-   365 33D6 49 FF			eor #$FF
-   366 33D8 9D 40 56			sta Bob_Delta_X_Sign,x
-   367 33DB 60				rts
-   368
-   369 				;-----------------------------------------------------------------------------
-   370 				; Reverse_Y - 2's complement negate of Delta_Y_Sign:Delta_Y:Delta_Y_Frac
-   371 				; X = ball index
-   372 				;-----------------------------------------------------------------------------
-   373 33DC			Reverse_Y
-   374 33DC 38				sec
-   375 33DD A9 00			lda #$00
-   376 33DF FD 40 57			sbc Bob_Delta_Y_Frac,x
-   377 33E2 9D 40 57			sta Bob_Delta_Y_Frac,x
-   378 33E5 A9 00			lda #$00
-   379 33E7 FD 80 57			sbc Bob_Delta_Y,x
-   380 33EA 9D 80 57			sta Bob_Delta_Y,x
-   381 33ED BD 00 57			lda Bob_Delta_Y_Sign,x
-   382 33F0 49 FF			eor #$FF
-   383 33F2 9D 00 57			sta Bob_Delta_Y_Sign,x
-   384 33F5 60				rts
-   385
-   386 				;-----------------------------------------------------------------------------
-   387 				; Set_Positions
-   388 				; For each sprite: update position with sub-pixel accuracy, bounce off walls,
-   389 				; compute VBXE address via Calculate_200, write to BLT_BALL BCB, fire blitter.
-   390 				; X = ball index, used to index every Bob_* field array directly
-   391 				;-----------------------------------------------------------------------------
-   392 33F6			Set_Positions
-   393 33F6 A9 80			lda #$80
-   394 33F8 8D 5F D6			sta VBXE_MA_BSEL					; Enable VBXE window for BCB writes
-   395
-   396 33FB AD 05 24			lda VBXE_WINDOW+$405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
-   397 33FE 49 06			eor #$06							; Flip between $02 ($020000) and $04 ($040000)
-   398 3400 85 86			sta Reg7							; Backbuffer Adr2 - constant for the whole frame
-   399
-   400 3402 A2 00			ldx #$00
-   401
-   402 3404			Spr_Loop
-   403 3404 A5 8A			lda Do_Motion
-   404 3406 D0 03			bne Set_X
-   405 3408 4C AE 34			jmp Skip_Motion						; Long branch fix
-   406
-   407 				;--- X motion ----------------------------------------------------------------
-   408 340B			Set_X
-   409 340B 18				clc
-   410 340C BD 00 55			lda Bob_X_Pos_Frac,x
-   411 340F 7D 80 56			adc Bob_Delta_X_Frac,x
-   412 3412 9D 00 55			sta Bob_X_Pos_Frac,x
-   413
-   414 3415 BD 40 55			lda Bob_X_Pos_Lo,x
-   415 3418 7D C0 56			adc Bob_Delta_X,x
-   416 341B 9D 40 55			sta Bob_X_Pos_Lo,x
-   417
-   418 341E BD 80 55			lda Bob_X_Pos_Hi,x
-   419 3421 7D 40 56			adc Bob_Delta_X_Sign,x				; $00 = right, $FF = left
-   420 3424 9D 80 55			sta Bob_X_Pos_Hi,x					; sta does not touch flags, so the adc's N survives
-   421
-   422 				; Left wall: X_Pos_Hi >= $80 means position underflowed past 0
-   423 3427 10 16			bpl X_Check_Right
-   424 3429 A9 00			lda #$00
-   425 342B 9D 80 55			sta Bob_X_Pos_Hi,x
-   426 342E 9D 40 55			sta Bob_X_Pos_Lo,x
-   427 3431 9D 00 55			sta Bob_X_Pos_Frac,x
-   428 3434 BD 40 56			lda Bob_Delta_X_Sign,x
-   429 3437 10 2A			bpl X_Done							; Already heading right
-   430 3439 20 C2 33			jsr Reverse_X
-   431 343C 4C 63 34			jmp X_Done
-   432
-   433 				; Right wall: clamp if X_Pos > $0120 (320 - 32 = 288)
-   434 343F			X_Check_Right							; A still holds X_Pos_Hi from the add above
-   435 343F C9 01			cmp #$01
-   436 3441 90 20			bcc X_Done							; Hi < $01, in range
-   437 3443 D0 07			bne X_Hit_Right						; Hi > $01, past right edge
-   438 3445 BD 40 55			lda Bob_X_Pos_Lo,x
-   439 3448 C9 21			cmp #$21							; Lo > $20?
-   440 344A 90 17			bcc X_Done
-   441 344C			X_Hit_Right
-   442 344C A9 01			lda #$01
-   443 344E 9D 80 55			sta Bob_X_Pos_Hi,x
-   444 3451 A9 20			lda #$20
-   445 3453 9D 40 55			sta Bob_X_Pos_Lo,x
-   446 3456 A9 00			lda #$00
-   447 3458 9D 00 55			sta Bob_X_Pos_Frac,x
-   448 345B BD 40 56			lda Bob_Delta_X_Sign,x
-   449 345E 30 03			bmi X_Done							; Already heading left
-   450 3460 20 C2 33			jsr Reverse_X
-   451 3463			X_Done
-   452
-   453 				;--- Y motion ----------------------------------------------------------------
-   454 3463 18				clc
-   455 3464 BD C0 55			lda Bob_Y_Pos_Frac,x
-   456 3467 7D 40 57			adc Bob_Delta_Y_Frac,x
-   457 346A 9D C0 55			sta Bob_Y_Pos_Frac,x
-   458
-   459 346D BD 00 56			lda Bob_Y_Pos,x
-   460 3470 7D 80 57			adc Bob_Delta_Y,x
-   461 3473 9D 00 56			sta Bob_Y_Pos,x
-   462
-   463 3476 BD 00 57			lda Bob_Delta_Y_Sign,x
-   464 3479 30 1C			bmi Y_Check_Top
-   465
-   466 				; Moving down: clamp at Y_POS_MAX (CLEAR_ROWS - 32) so the ball's bottom row is
-   467 				; still inside the area BLT_BAKGRND clears, or it would leave a permanent trail
-   468 347B			Y_Check_Bottom
-   469 347B BD 00 56			lda Bob_Y_Pos,x
-   470 347E C9 C9			cmp #Y_POS_MAX+1
-   471 3480 90 2C			bcc Y_Done
-   472 3482 A9 C8			lda #Y_POS_MAX
-   473 3484 9D 00 56			sta Bob_Y_Pos,x
-   474 3487 A9 00			lda #$00
-   475 3489 9D C0 55			sta Bob_Y_Pos_Frac,x
-   476 348C BD 00 57			lda Bob_Delta_Y_Sign,x
-   477 348F 30 1D			bmi Y_Done							; Already heading up
-   478 3491 20 DC 33			jsr Reverse_Y
-   479 3494 4C AE 34			jmp Y_Done
-   480
-   481 				; Moving up: underflow wraps Y_Pos above Y_POS_MAX
-   482 3497			Y_Check_Top
-   483 3497 BD 00 56			lda Bob_Y_Pos,x
-   484 349A C9 C9			cmp #Y_POS_MAX+1
-   485 349C 90 10			bcc Y_Done
-   486 349E A9 00			lda #$00
-   487 34A0 9D 00 56			sta Bob_Y_Pos,x
-   488 34A3 9D C0 55			sta Bob_Y_Pos_Frac,x
-   489 34A6 BD 00 57			lda Bob_Delta_Y_Sign,x
-   490 34A9 10 03			bpl Y_Done							; Already heading down
-   491 34AB 20 DC 33			jsr Reverse_Y
-   492 34AE			Y_Done
-   493
-   494 				;--- Compute VBXE address and blit -------------------------------------------
-   495 34AE			Skip_Motion								; Jump here to bypass ball motion
-   496 34AE 20 11 36			jsr Calculate_200					; Reads Bob_* via X -> Reg4=Adr0, Reg5=Adr1, Reg6=Adr2
-   497
-   498 34B1 A5 83			lda Reg4
-   499 34B3 8D 06 25			sta VBXE_WINDOW+$500+BLT_BALL-BLT_BALL+Dest_Adr0
-   500 34B6 A5 84			lda Reg5
-   501 34B8 8D 07 25			sta VBXE_WINDOW+$500+BLT_BALL-BLT_BALL+Dest_Adr1
-   502 34BB A5 85			lda Reg6
-   503 34BD 8D 08 25			sta VBXE_WINDOW+$500+BLT_BALL-BLT_BALL+Dest_Adr2
-   504
-   505 34C0 20 64 35			jsr Draw_Sprite						; Wait for blitter idle then fire BLT_BALL
-   506
-   507 34C3 E8				inx
-   508 34C4 E4 8B			cpx Num_Sprites
-   509 34C6 F0 03			beq Spr_Loop_Done					; All sprites done
-   510 34C8 4C 04 34			jmp Spr_Loop						; Long branch workaround (loop body > 127 bytes)
-   511 34CB			Spr_Loop_Done
-   512 34CB A9 00			lda #$00
-   513 34CD 8D 5F D6			sta VBXE_MA_BSEL					; Disable VBXE window
-   514 34D0 60				rts
-   515
-   516 				;-----------------------------------------------------------------------------
-   517 				; Init_Objects - called once at startup
-   518 				; Starting positions read from Init_Pos_X_Hi/Lo and Init_Pos_Y tables.
-   519 				; Velocities read from Init_Delta_X/Y tables (unchanged).
-   520 				;-----------------------------------------------------------------------------
-   521 34D1			Init_Objects
-   522 34D1 A2 00			ldx #$00
-   523
-   524 34D3			Init_Spr_L
-   525 					; Positions and velocities come from flat tables already indexed by ball number
-   526 34D3 BD 81 37			lda Init_Pos_X_Lo,x
-   527 34D6 9D 40 55			sta Bob_X_Pos_Lo,x
-   528 34D9 BD B1 37			lda Init_Pos_Y,x
-   529 34DC 9D 00 56			sta Bob_Y_Pos,x
-   530 34DF BD C1 36			lda Init_Delta_X,x
-   531 34E2 9D C0 56			sta Bob_Delta_X,x
-   532 34E5 BD F1 36			lda Init_Delta_X_Frac,x
-   533 34E8 9D 80 56			sta Bob_Delta_X_Frac,x
-   534 34EB BD 21 37			lda Init_Delta_Y,x
-   535 34EE 9D 80 57			sta Bob_Delta_Y,x
-   536 34F1 BD 51 37			lda Init_Delta_Y_Frac,x
-   537 34F4 9D 40 57			sta Bob_Delta_Y_Frac,x
-   538
-   539 34F7 A9 00			lda #$00							; Fractions and X_Pos_Hi start at zero,
-   540 34F9 9D 00 55			sta Bob_X_Pos_Frac,x				; and every ball starts moving right and down
-   541 34FC 9D 80 55			sta Bob_X_Pos_Hi,x
-   542 34FF 9D C0 55			sta Bob_Y_Pos_Frac,x
-   543 3502 9D 40 56			sta Bob_Delta_X_Sign,x
-   544 3505 9D 00 57			sta Bob_Delta_Y_Sign,x
-   545
-   546 3508 E8				inx
-   547 3509 E0 30			cpx #MAX_SPRITES_PAL				; Every slot, not just Num_Sprites, so NTSC
-   548 350B D0 C6			bne Init_Spr_L						; still initialises the ones it does not draw
-   549 350D 60				rts
-   550
-   551 				;-----------------------------------------------------------------------------
-   552 				; Flip_Screen buffers
+   353 				;-----------------------------------------------------------------------------
+   354 				; Reverse_X - 2's complement negate of Delta_X_Sign:Delta_X:Delta_X_Frac
+   355 				; X = ball index
+   356 				;-----------------------------------------------------------------------------
+   357 33C2			Reverse_X
+   358 33C2 38				sec
+   359 33C3 A9 00			lda #$00
+   360 33C5 FD 80 56			sbc Bob_Delta_X_Frac,x
+   361 33C8 9D 80 56			sta Bob_Delta_X_Frac,x
+   362 33CB A9 00			lda #$00
+   363 33CD FD C0 56			sbc Bob_Delta_X,x
+   364 33D0 9D C0 56			sta Bob_Delta_X,x
+   365 33D3 BD 40 56			lda Bob_Delta_X_Sign,x
+   366 33D6 49 FF			eor #$FF
+   367 33D8 9D 40 56			sta Bob_Delta_X_Sign,x
+   368 33DB 60				rts
+   369
+   370 				;-----------------------------------------------------------------------------
+   371 				; Reverse_Y - 2's complement negate of Delta_Y_Sign:Delta_Y:Delta_Y_Frac
+   372 				; X = ball index
+   373 				;-----------------------------------------------------------------------------
+   374 33DC			Reverse_Y
+   375 33DC 38				sec
+   376 33DD A9 00			lda #$00
+   377 33DF FD 40 57			sbc Bob_Delta_Y_Frac,x
+   378 33E2 9D 40 57			sta Bob_Delta_Y_Frac,x
+   379 33E5 A9 00			lda #$00
+   380 33E7 FD 80 57			sbc Bob_Delta_Y,x
+   381 33EA 9D 80 57			sta Bob_Delta_Y,x
+   382 33ED BD 00 57			lda Bob_Delta_Y_Sign,x
+   383 33F0 49 FF			eor #$FF
+   384 33F2 9D 00 57			sta Bob_Delta_Y_Sign,x
+   385 33F5 60				rts
+   386
+   387 				;-----------------------------------------------------------------------------
+   388 				; Set_Positions
+   389 				; For each sprite: update position with sub-pixel accuracy, bounce off walls,
+   390 				; compute VBXE address via Calculate_200, write to BLT_BALL BCB, fire blitter.
+   391 				; X = ball index, used to index every Bob_* field array directly
+   392 				;-----------------------------------------------------------------------------
+   393 33F6			Set_Positions
+   394 33F6 A9 80			lda #$80
+   395 33F8 8D 5F D6			sta VBXE_MA_BSEL					; Enable VBXE window for BCB writes
+   396
+   397 33FB AD 05 24			lda VBXE_WINDOW+$405				; XDL Adr2 (byte 5 of XDL at VBXE_WINDOW+$400)
+   398 33FE 49 06			eor #$06							; Flip between $02 ($020000) and $04 ($040000)
+   399 3400 85 86			sta Reg7							; Backbuffer Adr2 - constant for the whole frame
+   400
+   401 3402 A2 00			ldx #$00
+   402
+   403 3404			Spr_Loop
+   404 3404 A5 8A			lda Do_Motion
+   405 3406 D0 03			bne Set_X
+   406 3408 4C AE 34			jmp Skip_Motion						; Long branch fix
+   407
+   408 				;--- X motion ----------------------------------------------------------------
+   409 340B			Set_X
+   410 340B 18				clc
+   411 340C BD 00 55			lda Bob_X_Pos_Frac,x
+   412 340F 7D 80 56			adc Bob_Delta_X_Frac,x
+   413 3412 9D 00 55			sta Bob_X_Pos_Frac,x
+   414
+   415 3415 BD 40 55			lda Bob_X_Pos_Lo,x
+   416 3418 7D C0 56			adc Bob_Delta_X,x
+   417 341B 9D 40 55			sta Bob_X_Pos_Lo,x
+   418
+   419 341E BD 80 55			lda Bob_X_Pos_Hi,x
+   420 3421 7D 40 56			adc Bob_Delta_X_Sign,x				; $00 = right, $FF = left
+   421 3424 9D 80 55			sta Bob_X_Pos_Hi,x					; sta does not touch flags, so the adc's N survives
+   422
+   423 				; Left wall: X_Pos_Hi >= $80 means position underflowed past 0
+   424 3427 10 16			bpl X_Check_Right
+   425 3429 A9 00			lda #$00
+   426 342B 9D 80 55			sta Bob_X_Pos_Hi,x
+   427 342E 9D 40 55			sta Bob_X_Pos_Lo,x
+   428 3431 9D 00 55			sta Bob_X_Pos_Frac,x
+   429 3434 BD 40 56			lda Bob_Delta_X_Sign,x
+   430 3437 10 2A			bpl X_Done							; Already heading right
+   431 3439 20 C2 33			jsr Reverse_X
+   432 343C 4C 63 34			jmp X_Done
+   433
+   434 				; Right wall: clamp if X_Pos > $0120 (320 - 32 = 288)
+   435 343F			X_Check_Right							; A still holds X_Pos_Hi from the add above
+   436 343F C9 01			cmp #$01
+   437 3441 90 20			bcc X_Done							; Hi < $01, in range
+   438 3443 D0 07			bne X_Hit_Right						; Hi > $01, past right edge
+   439 3445 BD 40 55			lda Bob_X_Pos_Lo,x
+   440 3448 C9 21			cmp #$21							; Lo > $20?
+   441 344A 90 17			bcc X_Done
+   442 344C			X_Hit_Right
+   443 344C A9 01			lda #$01
+   444 344E 9D 80 55			sta Bob_X_Pos_Hi,x
+   445 3451 A9 20			lda #$20
+   446 3453 9D 40 55			sta Bob_X_Pos_Lo,x
+   447 3456 A9 00			lda #$00
+   448 3458 9D 00 55			sta Bob_X_Pos_Frac,x
+   449 345B BD 40 56			lda Bob_Delta_X_Sign,x
+   450 345E 30 03			bmi X_Done							; Already heading left
+   451 3460 20 C2 33			jsr Reverse_X
+   452 3463			X_Done
+   453
+   454 				;--- Y motion ----------------------------------------------------------------
+   455 3463 18				clc
+   456 3464 BD C0 55			lda Bob_Y_Pos_Frac,x
+   457 3467 7D 40 57			adc Bob_Delta_Y_Frac,x
+   458 346A 9D C0 55			sta Bob_Y_Pos_Frac,x
+   459
+   460 346D BD 00 56			lda Bob_Y_Pos,x
+   461 3470 7D 80 57			adc Bob_Delta_Y,x
+   462 3473 9D 00 56			sta Bob_Y_Pos,x
+   463
+   464 3476 BD 00 57			lda Bob_Delta_Y_Sign,x
+   465 3479 30 1C			bmi Y_Check_Top
+   466
+   467 				; Moving down: clamp at Y_POS_MAX (CLEAR_ROWS - 32) so the ball's bottom row is
+   468 				; still inside the area BLT_BAKGRND clears, or it would leave a permanent trail
+   469 347B			Y_Check_Bottom
+   470 347B BD 00 56			lda Bob_Y_Pos,x
+   471 347E C9 C9			cmp #Y_POS_MAX+1
+   472 3480 90 2C			bcc Y_Done
+   473 3482 A9 C8			lda #Y_POS_MAX
+   474 3484 9D 00 56			sta Bob_Y_Pos,x
+   475 3487 A9 00			lda #$00
+   476 3489 9D C0 55			sta Bob_Y_Pos_Frac,x
+   477 348C BD 00 57			lda Bob_Delta_Y_Sign,x
+   478 348F 30 1D			bmi Y_Done							; Already heading up
+   479 3491 20 DC 33			jsr Reverse_Y
+   480 3494 4C AE 34			jmp Y_Done
+   481
+   482 				; Moving up: underflow wraps Y_Pos above Y_POS_MAX
+   483 3497			Y_Check_Top
+   484 3497 BD 00 56			lda Bob_Y_Pos,x
+   485 349A C9 C9			cmp #Y_POS_MAX+1
+   486 349C 90 10			bcc Y_Done
+   487 349E A9 00			lda #$00
+   488 34A0 9D 00 56			sta Bob_Y_Pos,x
+   489 34A3 9D C0 55			sta Bob_Y_Pos_Frac,x
+   490 34A6 BD 00 57			lda Bob_Delta_Y_Sign,x
+   491 34A9 10 03			bpl Y_Done							; Already heading down
+   492 34AB 20 DC 33			jsr Reverse_Y
+   493 34AE			Y_Done
+   494
+   495 				;--- Compute VBXE address and blit -------------------------------------------
+   496 34AE			Skip_Motion								; Jump here to bypass ball motion
+   497 34AE 20 11 36			jsr Calculate_200					; Reads Bob_* via X -> Reg4=Adr0, Reg5=Adr1, Reg6=Adr2
+   498
+   499 34B1 A5 83			lda Reg4
+   500 34B3 8D 06 25			sta VBXE_WINDOW+$500+BLT_BALL-BLT_BALL+Dest_Adr0
+   501 34B6 A5 84			lda Reg5
+   502 34B8 8D 07 25			sta VBXE_WINDOW+$500+BLT_BALL-BLT_BALL+Dest_Adr1
+   503 34BB A5 85			lda Reg6
+   504 34BD 8D 08 25			sta VBXE_WINDOW+$500+BLT_BALL-BLT_BALL+Dest_Adr2
+   505
+   506 34C0 20 64 35			jsr Draw_Sprite						; Wait for blitter idle then fire BLT_BALL
+   507
+   508 34C3 E8				inx
+   509 34C4 E4 8B			cpx Num_Sprites
+   510 34C6 F0 03			beq Spr_Loop_Done					; All sprites done
+   511 34C8 4C 04 34			jmp Spr_Loop						; Long branch workaround (loop body > 127 bytes)
+   512 34CB			Spr_Loop_Done
+   513 34CB A9 00			lda #$00
+   514 34CD 8D 5F D6			sta VBXE_MA_BSEL					; Disable VBXE window
+   515 34D0 60				rts
+   516
+   517 				;-----------------------------------------------------------------------------
+   518 				; Init_Objects - called once at startup
+   519 				; Starting positions read from Init_Pos_X_Lo and Init_Pos_Y tables (there is no
+   520 				; X_Hi table - the startup image fits in a byte, so Bob_X_Pos_Hi starts at 0).
+   521 				; Velocities read from Init_Delta_X/Y tables (unchanged).
+   522 				;-----------------------------------------------------------------------------
+   523 34D1			Init_Objects
+   524 34D1 A2 00			ldx #$00
+   525
+   526 34D3			Init_Spr_L
+   527 					; Positions and velocities come from flat tables already indexed by ball number
+   528 34D3 BD 81 37			lda Init_Pos_X_Lo,x
+   529 34D6 9D 40 55			sta Bob_X_Pos_Lo,x
+   530 34D9 BD B1 37			lda Init_Pos_Y,x
+   531 34DC 9D 00 56			sta Bob_Y_Pos,x
+   532 34DF BD C1 36			lda Init_Delta_X,x
+   533 34E2 9D C0 56			sta Bob_Delta_X,x
+   534 34E5 BD F1 36			lda Init_Delta_X_Frac,x
+   535 34E8 9D 80 56			sta Bob_Delta_X_Frac,x
+   536 34EB BD 21 37			lda Init_Delta_Y,x
+   537 34EE 9D 80 57			sta Bob_Delta_Y,x
+   538 34F1 BD 51 37			lda Init_Delta_Y_Frac,x
+   539 34F4 9D 40 57			sta Bob_Delta_Y_Frac,x
+   540
+   541 34F7 A9 00			lda #$00							; Fractions and X_Pos_Hi start at zero,
+   542 34F9 9D 00 55			sta Bob_X_Pos_Frac,x				; and every ball starts moving right and down
+   543 34FC 9D 80 55			sta Bob_X_Pos_Hi,x
+   544 34FF 9D C0 55			sta Bob_Y_Pos_Frac,x
+   545 3502 9D 40 56			sta Bob_Delta_X_Sign,x
+   546 3505 9D 00 57			sta Bob_Delta_Y_Sign,x
+   547
+   548 3508 E8				inx
+   549 3509 E0 30			cpx #MAX_SPRITES_PAL				; Every slot, not just Num_Sprites, so NTSC
+   550 350B D0 C6			bne Init_Spr_L						; still initialises the ones it does not draw
+   551 350D 60				rts
+   552
    553 				;-----------------------------------------------------------------------------
-   554 350E			Flip_Screen
-   555 350E A9 80			lda #$80
-   556 3510 8D 5F D6			sta VBXE_MA_BSEL
-   557 3513 AD 05 24			lda VBXE_WINDOW+$405
-   558 3516 8D 08 25			sta VBXE_WINDOW+$500+BLT_BALL-BLT_BALL+8
-   559 3519 8D 1D 25			sta VBXE_WINDOW+$500+BLT_BAKGRND-BLT_BALL+8
-   560 351C 49 06			eor #6								; Flip screen between $20000 and $40000
-   561 351E 8D 05 24			sta VBXE_WINDOW+$405				; XDL_Attribute Adr2
-   562 3521 8D 1A 24			sta VBXE_WINDOW+$41A				; XDL_Normal Adr2 - kept in sync so Toggle_Colour_Map can't desync buffers
-   563 3524 60				rts
-   564 				;--------------------------------------------------------
-   565
-   566 				;-----------------------------------------------------------------------------
-   567 				; Toggle_Colour_Map - switches the active XDL between XDL_Attribute and XDL_Normal
+   554 				; Flip_Screen buffers
+   555 				;-----------------------------------------------------------------------------
+   556 350E			Flip_Screen
+   557 350E A9 80			lda #$80
+   558 3510 8D 5F D6			sta VBXE_MA_BSEL
+   559 3513 AD 05 24			lda VBXE_WINDOW+$405
+   560 3516 8D 08 25			sta VBXE_WINDOW+$500+BLT_BALL-BLT_BALL+8
+   561 3519 8D 1D 25			sta VBXE_WINDOW+$500+BLT_BAKGRND-BLT_BALL+8
+   562 351C 49 06			eor #6								; Flip screen between $20000 and $40000
+   563 351E 8D 05 24			sta VBXE_WINDOW+$405				; XDL_Attribute Adr2
+   564 3521 8D 1A 24			sta VBXE_WINDOW+$41A				; XDL_Normal Adr2 - kept in sync so Toggle_Colour_Map can't desync buffers
+   565 3524 60				rts
+   566 				;--------------------------------------------------------
+   567
    568 				;-----------------------------------------------------------------------------
-   569 3525			Toggle_Colour_Map
-   570 3525 AD 88 04			lda Colour_Map_On
-   571 3528 D0 04			bne Toggle_Colour_Map_Off
-   572 352A 20 4C 35			jsr Enable_Colour_Map
-   573 352D 60				rts
-   574 352E			Toggle_Colour_Map_Off
-   575 352E 20 32 35			jsr Disable_Colour_Map
-   576 3531 60				rts
-   577
-   578 				;-----------------------------------------------------------------------------
-   579 				; Disable_Colour_Map (Point XDL to XDL_Normal, offset $15 from XDL_Attribute)
+   569 				; Toggle_Colour_Map - switches the active XDL between XDL_Attribute and XDL_Normal
+   570 				;-----------------------------------------------------------------------------
+   571 3525			Toggle_Colour_Map
+   572 3525 AD 88 04			lda Colour_Map_On
+   573 3528 D0 04			bne Toggle_Colour_Map_Off
+   574 352A 20 4C 35			jsr Enable_Colour_Map
+   575 352D 60				rts
+   576 352E			Toggle_Colour_Map_Off
+   577 352E 20 32 35			jsr Disable_Colour_Map
+   578 3531 60				rts
+   579
    580 				;-----------------------------------------------------------------------------
-   581 3532			Disable_Colour_Map
-   582 3532 A9 00			lda #$00
-   583 3534 8D 43 D6			sta VBXE_XDL_ADR2
-   584 3537 A9 04			lda #$04
-   585 3539 8D 42 D6			sta VBXE_XDL_ADR1
-   586 353C A9 15			lda #$15
-   587 353E 8D 41 D6			sta VBXE_XDL_ADR0
-   588
-   589 3541 A9 01			lda #%00000001						; XDL Enabled and transparent color index 0
-   590 3543 8D 40 D6			sta VBXE_VIDEO_CONTROL
-   591
-   592 3546 A9 00			lda #$00
-   593 3548 8D 88 04			sta Colour_Map_On
-   594 354B 60				rts
-   595
-   596 				;-----------------------------------------------------------------------------
-   597 				; Enable_Colour_Map (Point XDL to XDL_Attribute)
+   581 				; Disable_Colour_Map (Point XDL to XDL_Normal, offset $15 from XDL_Attribute)
+   582 				;-----------------------------------------------------------------------------
+   583 3532			Disable_Colour_Map
+   584 3532 A9 00			lda #$00
+   585 3534 8D 43 D6			sta VBXE_XDL_ADR2
+   586 3537 A9 04			lda #$04
+   587 3539 8D 42 D6			sta VBXE_XDL_ADR1
+   588 353C A9 15			lda #$15
+   589 353E 8D 41 D6			sta VBXE_XDL_ADR0
+   590
+   591 3541 A9 01			lda #%00000001						; XDL Enabled and transparent color index 0
+   592 3543 8D 40 D6			sta VBXE_VIDEO_CONTROL
+   593
+   594 3546 A9 00			lda #$00
+   595 3548 8D 88 04			sta Colour_Map_On
+   596 354B 60				rts
+   597
    598 				;-----------------------------------------------------------------------------
-   599 354C			Enable_Colour_Map
-   600 354C A9 00			lda #$00
-   601 354E 8D 41 D6			sta VBXE_XDL_ADR0
-   602 3551 8D 43 D6			sta VBXE_XDL_ADR2
-   603 3554 A9 04			lda #$04
-   604 3556 8D 42 D6			sta VBXE_XDL_ADR1
-   605
-   606 3559 A9 03			lda #%00000011						; XDL,XCOLOR Enabled and transparent color index 0
-   607 355B 8D 40 D6			sta VBXE_VIDEO_CONTROL
-   608
-   609 355E A9 01			lda #$01
-   610 3560 8D 88 04			sta Colour_Map_On
-   611 3563 60				rts
-   612
-   613 				;-----------------------------------------------------------------------------
-   614 				; Draw_Sprite - fire BLT_BALL; destination already written to BCB by Set_Positions
+   599 				; Enable_Colour_Map (Point XDL to XDL_Attribute)
+   600 				;-----------------------------------------------------------------------------
+   601 354C			Enable_Colour_Map
+   602 354C A9 00			lda #$00
+   603 354E 8D 41 D6			sta VBXE_XDL_ADR0
+   604 3551 8D 43 D6			sta VBXE_XDL_ADR2
+   605 3554 A9 04			lda #$04
+   606 3556 8D 42 D6			sta VBXE_XDL_ADR1
+   607
+   608 3559 A9 03			lda #%00000011						; XDL,XCOLOR Enabled and transparent color index 0
+   609 355B 8D 40 D6			sta VBXE_VIDEO_CONTROL
+   610
+   611 355E A9 01			lda #$01
+   612 3560 8D 88 04			sta Colour_Map_On
+   613 3563 60				rts
+   614
    615 				;-----------------------------------------------------------------------------
-   616 3564			Draw_Sprite
-   617 3564 A9 00			lda #BLT_BALL-BLT_BALL
-   618 3566 8D 50 D6			sta VBXE_BL_ADR0
-   619 3569 A9 00			lda #$00
-   620 356B 8D 52 D6			sta VBXE_BL_ADR2
-   621 356E A9 05			lda #$05
-   622 3570 8D 51 D6			sta VBXE_BL_ADR1
-   623 3573			Draw_Sprite_L1
-   624 3573 AD 53 D6			lda VBXE_BLITTER_BUSY
-   625 3576 D0 FB			bne Draw_Sprite_L1					; Wait for blitter idle
-   626 3578 A9 01			lda #$01
-   627 357A 8D 53 D6			sta VBXE_BLITTER_START				; Fire
-   628 357D 60				rts
-   629
-   630 				;-----------------------------------------------------------------------------
-   631 				; Wait For VSync (locks to the refresh rate, PAL=50Hz, NTSC=60Hz)  Thanks tebe
+   616 				; Draw_Sprite - fire BLT_BALL; destination already written to BCB by Set_Positions
+   617 				;-----------------------------------------------------------------------------
+   618 3564			Draw_Sprite
+   619 3564 A9 00			lda #BLT_BALL-BLT_BALL
+   620 3566 8D 50 D6			sta VBXE_BL_ADR0
+   621 3569 A9 00			lda #$00
+   622 356B 8D 52 D6			sta VBXE_BL_ADR2
+   623 356E A9 05			lda #$05
+   624 3570 8D 51 D6			sta VBXE_BL_ADR1
+   625 3573			Draw_Sprite_L1
+   626 3573 AD 53 D6			lda VBXE_BLITTER_BUSY
+   627 3576 D0 FB			bne Draw_Sprite_L1					; Wait for blitter idle
+   628 3578 A9 01			lda #$01
+   629 357A 8D 53 D6			sta VBXE_BLITTER_START				; Fire
+   630 357D 60				rts
+   631
    632 				;-----------------------------------------------------------------------------
-   633 357E			Wait_For_Sync							; Hold until VCOUNT == 0
-   634 357E 2C 0B D4			bit VCOUNT
-   635 3581 30 FB			bmi *-3
-   636 3583 2C 0B D4			bit VCOUNT
-   637 3586 10 FB			bpl *-3
-   638
-   639 3588 20 8C 35			jsr Handle_Keys						; Take care of user input
+   633 				; Wait For VSync (locks to the refresh rate, PAL=50Hz, NTSC=60Hz)  Thanks tebe
+   634 				;-----------------------------------------------------------------------------
+   635 357E			Wait_For_Sync							; Hold until VCOUNT == 0
+   636 357E 2C 0B D4			bit VCOUNT
+   637 3581 30 FB			bmi *-3
+   638 3583 2C 0B D4			bit VCOUNT
+   639 3586 10 FB			bpl *-3
    640
-   641 358B 60				rts									; Else return to caller
+   641 3588 20 8C 35			jsr Handle_Keys						; Take care of user input
    642
-   643 				;-----------------------------------------------------------------------------
-   644 				; Handle_Keys
+   643 358B 60				rts									; Else return to caller
+   644
    645 				;-----------------------------------------------------------------------------
-   646 358C			Handle_Keys
-   647 				; If present, the next lines will allow a "jump to exit" on a specific key press
-   648 358C AD FC 02			lda CH
-   649 358F C9 2F			cmp #$2F							; Press Q to quit
-   650 3591 F0 13			beq Exit_Long
-   651 3593 C9 32			cmp #$32							; 0
-   652 3595 F0 03			beq Handle_0
-   653 3597			Handle_Keys_Done						; No more keys to test
-   654 3597 4C A0 35			jmp Read_Key_Done
-   655
-   656 359A			Handle_0
-   657 359A 20 25 35			jsr Toggle_Colour_Map				; Toggle the Colour Map (Attribute XDL) on/off
-   658 359D 4C A0 35			jmp Read_Key_Done
-   659
-   660 35A0			Read_Key_Done
-   661 35A0 A9 FF			lda #$FF
-   662 35A2 8D FC 02			sta CH								; Clear last key pressed
-   663 35A5 60				rts									; Else return to caller
-   664 35A6			Exit_Long
-   665 35A6 4C B1 31			jmp Cleanup_Exit					; Fix for branch out of range
-   666
-   667 				;-----------------------------------------------------------------------------
-   668 				; Clear_Screen via blitter
+   646 				; Handle_Keys
+   647 				;-----------------------------------------------------------------------------
+   648 358C			Handle_Keys
+   649 				; If present, the next lines will allow a "jump to exit" on a specific key press
+   650 358C AD FC 02			lda CH
+   651 358F C9 2F			cmp #$2F							; Press Q to quit
+   652 3591 F0 13			beq Exit_Long
+   653 3593 C9 32			cmp #$32							; 0
+   654 3595 F0 03			beq Handle_0
+   655 3597			Handle_Keys_Done						; No more keys to test
+   656 3597 4C A0 35			jmp Read_Key_Done
+   657
+   658 359A			Handle_0
+   659 359A 20 25 35			jsr Toggle_Colour_Map				; Toggle the Colour Map (Attribute XDL) on/off
+   660 359D 4C A0 35			jmp Read_Key_Done
+   661
+   662 35A0			Read_Key_Done
+   663 35A0 A9 FF			lda #$FF
+   664 35A2 8D FC 02			sta CH								; Clear last key pressed
+   665 35A5 60				rts									; Else return to caller
+   666 35A6			Exit_Long
+   667 35A6 4C B1 31			jmp Cleanup_Exit					; Fix for branch out of range
+   668
    669 				;-----------------------------------------------------------------------------
-   670 35A9			Clear_Screen
-   671 35A9 A9 15			lda #BLT_BAKGRND-BLT_BALL
-   672 35AB 8D 50 D6			sta VBXE_BL_ADR0					; Setup the blitter for memory fill operation
-   673 35AE A9 00			lda #$00
-   674 35B0 8D 52 D6			sta VBXE_BL_ADR2					; See the description of BCB at the end of this
-   675 35B3 A9 05			lda #$05							; Source
-   676 35B5 8D 51 D6			sta VBXE_BL_ADR1
-   677 35B8 A9 00			lda #$00
-   678 35BA			Clear_Screen_L1
-   679 35BA AD 53 D6			lda VBXE_BLITTER_BUSY
-   680 35BD C9 00			cmp #$00
-   681 35BF D0 F9			bne Clear_Screen_L1					; Wait for blitter to finish
-   682 35C1 A9 01			lda #$01
-   683 35C3 8D 53 D6			sta VBXE_BLITTER_START				; Start the blit
-   684 35C6 60				rts
-   685
-   686 				;-----------------------------------------------------------------------------
-   687 				; Setup_Cmap1 - Sets byte 4 for all cmap entries via blitter
+   670 				; Clear_Screen via blitter
+   671 				;-----------------------------------------------------------------------------
+   672 35A9			Clear_Screen
+   673 35A9 A9 15			lda #BLT_BAKGRND-BLT_BALL
+   674 35AB 8D 50 D6			sta VBXE_BL_ADR0					; Setup the blitter for memory fill operation
+   675 35AE A9 00			lda #$00
+   676 35B0 8D 52 D6			sta VBXE_BL_ADR2					; See the description of BCB at the end of this
+   677 35B3 A9 05			lda #$05							; Source
+   678 35B5 8D 51 D6			sta VBXE_BL_ADR1
+   679 35B8 A9 00			lda #$00
+   680 35BA			Clear_Screen_L1
+   681 35BA AD 53 D6			lda VBXE_BLITTER_BUSY
+   682 35BD C9 00			cmp #$00
+   683 35BF D0 F9			bne Clear_Screen_L1					; Wait for blitter to finish
+   684 35C1 A9 01			lda #$01
+   685 35C3 8D 53 D6			sta VBXE_BLITTER_START				; Start the blit
+   686 35C6 60				rts
+   687
    688 				;-----------------------------------------------------------------------------
-   689 35C7			Setup_Cmap1
-   690 35C7 A9 3F			lda #BLT_SETUP_CMAP_1-BLT_BALL
-   691 35C9 8D 50 D6			sta VBXE_BL_ADR0					; Setup the blitter for memory fill operation
-   692 35CC A9 00			lda #$00
-   693 35CE 8D 52 D6			sta VBXE_BL_ADR2					; See the description of BCB at the end of this
-   694 35D1 A9 05			lda #$05							; Source
-   695 35D3 8D 51 D6			sta VBXE_BL_ADR1
-   696 35D6 A9 00			lda #$00
-   697 35D8			Setup_Cmap1_L1
-   698 35D8 AD 53 D6			lda VBXE_BLITTER_BUSY
-   699 35DB C9 00			cmp #$00
-   700 35DD D0 F9			bne Setup_Cmap1_L1					; Wait for blitter to finish
-   701 35DF A9 01			lda #$01
-   702 35E1 8D 53 D6			sta VBXE_BLITTER_START				; Start the blit
-   703 35E4			Setup_Cmap1_L2
-   704 35E4 AD 53 D6			lda VBXE_BLITTER_BUSY
-   705 35E7 C9 00			cmp #$00
-   706 35E9 D0 F9			bne Setup_Cmap1_L2					; Wait for blitter to finish before returning
-   707 35EB 60				rts
-   708
-   709 				;-----------------------------------------------------------------------------
-   710 				; Setup_Cmap2 - Sets byte 2 for all cmap entries via blitter
+   689 				; Setup_Cmap1 - Sets byte 4 for all cmap entries via blitter
+   690 				;-----------------------------------------------------------------------------
+   691 35C7			Setup_Cmap1
+   692 35C7 A9 3F			lda #BLT_SETUP_CMAP_1-BLT_BALL
+   693 35C9 8D 50 D6			sta VBXE_BL_ADR0					; Setup the blitter for memory fill operation
+   694 35CC A9 00			lda #$00
+   695 35CE 8D 52 D6			sta VBXE_BL_ADR2					; See the description of BCB at the end of this
+   696 35D1 A9 05			lda #$05							; Source
+   697 35D3 8D 51 D6			sta VBXE_BL_ADR1
+   698 35D6 A9 00			lda #$00
+   699 35D8			Setup_Cmap1_L1
+   700 35D8 AD 53 D6			lda VBXE_BLITTER_BUSY
+   701 35DB C9 00			cmp #$00
+   702 35DD D0 F9			bne Setup_Cmap1_L1					; Wait for blitter to finish
+   703 35DF A9 01			lda #$01
+   704 35E1 8D 53 D6			sta VBXE_BLITTER_START				; Start the blit
+   705 35E4			Setup_Cmap1_L2
+   706 35E4 AD 53 D6			lda VBXE_BLITTER_BUSY
+   707 35E7 C9 00			cmp #$00
+   708 35E9 D0 F9			bne Setup_Cmap1_L2					; Wait for blitter to finish before returning
+   709 35EB 60				rts
+   710
    711 				;-----------------------------------------------------------------------------
-   712 35EC			Setup_Cmap2
-   713 35EC A9 54			lda #BLT_SETUP_CMAP_2-BLT_BALL
-   714 35EE 8D 50 D6			sta VBXE_BL_ADR0					; Setup the blitter for memory fill operation
-   715 35F1 A9 00			lda #$00
-   716 35F3 8D 52 D6			sta VBXE_BL_ADR2					; See the description of BCB at the end of this
-   717 35F6 A9 05			lda #$05							; Source
-   718 35F8 8D 51 D6			sta VBXE_BL_ADR1
-   719 35FB A9 00			lda #$00
-   720 35FD			Setup_Cmap2_L1
-   721 35FD AD 53 D6			lda VBXE_BLITTER_BUSY
-   722 3600 C9 00			cmp #$00
-   723 3602 D0 F9			bne Setup_Cmap2_L1					; Wait for blitter to finish
-   724 3604 A9 01			lda #$01
-   725 3606 8D 53 D6			sta VBXE_BLITTER_START				; Start the blit
-   726 3609			Setup_Cmap2_L2
-   727 3609 AD 53 D6			lda VBXE_BLITTER_BUSY
-   728 360C C9 00			cmp #$00
-   729 360E D0 F9			bne Setup_Cmap2_L2					; Wait for blitter to finish before returning
-   730 3610 60				rts
-   731
-   732 				;-----------------------------------------------------------------------------
-   733 				; Calculate_200
-   734 				;   X    = ball index; X_Pos_Lo/Hi and Y_Pos are read straight from the Bob_*
-   735 				;          arrays, so this routine is specific to the ball loop (its only caller)
-   736 				;   Reg7 = backbuffer Adr2, computed once per frame by Set_Positions
-   737 				;   Reg4 = Adr0	   VBXE Blitter Address
-   738 				;   Reg5 = Adr1	   VBXE Blitter Address
-   739 				;   Reg6 = Adr2	   VBXE Blitter Address
-   740 				;-----------------------------------------------------------------------------
-   741 3611			Calculate_200
-   742 				; The VBXE window is already bank $00 with global enable - Set_Positions sets
-   743 				; VBXE_MA_BSEL before the loop and only clears it once every ball is drawn.
-   744
-   745 				; Calculate the start of VRAM (Reg4, Reg5, Reg6) for the given Y-Pos
-   746 3611 A9 00			lda #$00
-   747 3613 85 83			sta Reg4							; Reset to initial value
-   748 3615 85 85			sta Reg6							; Reset to initial value
-   749 3617 BD 00 56			lda Bob_Y_Pos,x						; Y_Pos
-   750 361A 10 02			bpl Skip_Reg6						; If A <= $7F Reg6 will be 0
-   751 361C E6 85			inc Reg6							; Else Reg6 = 1 (leaves A and Y alone)
-   752 361E			Skip_Reg6
-   753 361E 0A				asl									; Multiply by 2
-   754 361F 85 84			sta Reg5
-   755
-   756 				; Now move into that line in VRAM based on the X-Position
-   757 3621 18				clc									; Prepare to add
-   758 3622 BD 40 55			lda Bob_X_Pos_Lo,x					; X_Pos_L
-   759 3625 65 83			adc Reg4							; Add Adr0
-   760 3627 85 83			sta Reg4							; Store it
-   761 3629 BD 80 55			lda Bob_X_Pos_Hi,x					; X_Pos_H
-   762 362C 65 84			adc Reg5							; Add Adr1
-   763 362E 85 84			sta Reg5							; Store it
-   764 3630 A9 00			lda #$00
-   765 3632 65 85			adc Reg6							; Account for overflow
-   766 3634 85 85			sta Reg6							; Store Adr2
-   767
-   768 				; Set Adr 2 depending on which buffer we are writing to
-   769 3636 18				clc									; Prepare to add
-   770 3637 A5 86			lda Reg7
-   771 3639 65 85			adc Reg6							; Carry flag weill NEVER be set, as value will only ever be 0-1 or 2-3
-   772 363B 85 85			sta Reg6
-   773 363D			Calculate_200_End						; TODO: Re-measure - the bank save/restore and the XDL read are now hoisted into Set_Positions
-   774 363D 60				rts
-   775
-   776 				;-----------------------------------------------------------------------------
-   777 				; Setup_DisplayList - Points ANTIC to a Display List that will be in VBXE RAM
+   712 				; Setup_Cmap2 - Sets byte 2 for all cmap entries via blitter
+   713 				;-----------------------------------------------------------------------------
+   714 35EC			Setup_Cmap2
+   715 35EC A9 54			lda #BLT_SETUP_CMAP_2-BLT_BALL
+   716 35EE 8D 50 D6			sta VBXE_BL_ADR0					; Setup the blitter for memory fill operation
+   717 35F1 A9 00			lda #$00
+   718 35F3 8D 52 D6			sta VBXE_BL_ADR2					; See the description of BCB at the end of this
+   719 35F6 A9 05			lda #$05							; Source
+   720 35F8 8D 51 D6			sta VBXE_BL_ADR1
+   721 35FB A9 00			lda #$00
+   722 35FD			Setup_Cmap2_L1
+   723 35FD AD 53 D6			lda VBXE_BLITTER_BUSY
+   724 3600 C9 00			cmp #$00
+   725 3602 D0 F9			bne Setup_Cmap2_L1					; Wait for blitter to finish
+   726 3604 A9 01			lda #$01
+   727 3606 8D 53 D6			sta VBXE_BLITTER_START				; Start the blit
+   728 3609			Setup_Cmap2_L2
+   729 3609 AD 53 D6			lda VBXE_BLITTER_BUSY
+   730 360C C9 00			cmp #$00
+   731 360E D0 F9			bne Setup_Cmap2_L2					; Wait for blitter to finish before returning
+   732 3610 60				rts
+   733
+   734 				;-----------------------------------------------------------------------------
+   735 				; Calculate_200
+   736 				;   X    = ball index; X_Pos_Lo/Hi and Y_Pos are read straight from the Bob_*
+   737 				;          arrays, so this routine is specific to the ball loop (its only caller)
+   738 				;   Reg7 = backbuffer Adr2, computed once per frame by Set_Positions
+   739 				;   Reg4 = Adr0	   VBXE Blitter Address
+   740 				;   Reg5 = Adr1	   VBXE Blitter Address
+   741 				;   Reg6 = Adr2	   VBXE Blitter Address
+   742 				;-----------------------------------------------------------------------------
+   743 3611			Calculate_200
+   744 				; The VBXE window is already bank $00 with global enable - Set_Positions sets
+   745 				; VBXE_MA_BSEL before the loop and only clears it once every ball is drawn.
+   746
+   747 				; Calculate the start of VRAM (Reg4, Reg5, Reg6) for the given Y-Pos
+   748 3611 A9 00			lda #$00
+   749 3613 85 83			sta Reg4							; Reset to initial value
+   750 3615 85 85			sta Reg6							; Reset to initial value
+   751 3617 BD 00 56			lda Bob_Y_Pos,x						; Y_Pos
+   752 361A 10 02			bpl Skip_Reg6						; If A <= $7F Reg6 will be 0
+   753 361C E6 85			inc Reg6							; Else Reg6 = 1 (leaves A and Y alone)
+   754 361E			Skip_Reg6
+   755 361E 0A				asl									; Multiply by 2
+   756 361F 85 84			sta Reg5
+   757
+   758 				; Now move into that line in VRAM based on the X-Position
+   759 3621 18				clc									; Prepare to add
+   760 3622 BD 40 55			lda Bob_X_Pos_Lo,x					; X_Pos_L
+   761 3625 65 83			adc Reg4							; Add Adr0
+   762 3627 85 83			sta Reg4							; Store it
+   763 3629 BD 80 55			lda Bob_X_Pos_Hi,x					; X_Pos_H
+   764 362C 65 84			adc Reg5							; Add Adr1
+   765 362E 85 84			sta Reg5							; Store it
+   766 3630 A9 00			lda #$00
+   767 3632 65 85			adc Reg6							; Account for overflow
+   768 3634 85 85			sta Reg6							; Store Adr2
+   769
+   770 				; Set Adr 2 depending on which buffer we are writing to
+   771 3636 18				clc									; Prepare to add
+   772 3637 A5 86			lda Reg7
+   773 3639 65 85			adc Reg6							; Carry flag weill NEVER be set, as value will only ever be 0-1 or 2-3
+   774 363B 85 85			sta Reg6
+   775 363D			Calculate_200_End						; TODO: Re-measure - the bank save/restore and the XDL read are now hoisted into Set_Positions
+   776 363D 60				rts
+   777
    778 				;-----------------------------------------------------------------------------
-   779 363E			Setup_DisplayList
-   780 363E AD 2F 02			lda SDMCTL
-   781 3641 48				pha									; Save it
-   782
-   783 3642 A9 00			lda #$00							; Turn off ANTIC DMA
-   784 3644 8D 2F 02			sta SDMCTL							; To safely set SDLSTL
-   785
-   786 3647 A9 00			lda <Display_List
-   787 3649 8D 30 02			sta SDLSTL
-   788 364C A9 59			lda >Display_List
-   789 364E 8D 31 02			sta SDLSTH
-   790
-   791 3651 68				pla									; Restore it
-   792 3652 8D 2F 02			sta SDMCTL
-   793
-   794 3655 60				rts									; Go Home
+   779 				; Setup_DisplayList - Points ANTIC to a Display List that will be in VBXE RAM
+   780 				;-----------------------------------------------------------------------------
+   781 363E			Setup_DisplayList
+   782 363E AD 2F 02			lda SDMCTL
+   783 3641 48				pha									; Save it
+   784
+   785 3642 A9 00			lda #$00							; Turn off ANTIC DMA
+   786 3644 8D 2F 02			sta SDMCTL							; To safely set SDLSTL
+   787
+   788 3647 A9 00			lda <Display_List
+   789 3649 8D 30 02			sta SDLSTL
+   790 364C A9 59			lda >Display_List
+   791 364E 8D 31 02			sta SDLSTH
+   792
+   793 3651 68				pla									; Restore it
+   794 3652 8D 2F 02			sta SDMCTL
    795
-   796 				;-----------------------------------------------------------------------------
-   797 				; Generate_Colour_Map
-   798 				; This will generate the 9600 byte colour map used by the VBXE
-   799 				;-----------------------------------------------------------------------------
-   800 3656			Generate_Colour_Map
-   801 3656 A9 00			lda #$00
-   802 3658 85 88			sta Ptr_Lo
-   803 365A A9 06			lda #$06
-   804 365C 85 89			sta Ptr_Hi							; Initialize destination pointer to $0600
-   805
-   806 365E A9 01			lda #$01
-   807 3660 85 80			sta Reg1							; Running colour accumulator
-   808
-   809 3662 A2 00			ldx #$00							; Object counter (0-15)
-   810 3664			obj_loop
-   811 3664 A0 00			ldy #$00							; Row counter (0-14)
-   812 3666			row_loop
-   813 3666 A9 00			lda #$00							; Default: blank row
-   814 3668 C0 00			cpy #$00
-   815 366A F0 08			beq store_colour
-   816 366C C0 0E			cpy #$0E
-   817 366E F0 04			beq store_colour
-   818 3670 A5 80			lda Reg1							; Non-blank row: use accumulator
-   819 3672 E6 80			inc Reg1
-   820 3674			store_colour
-   821 3674 91 88			sta (Ptr_Lo),Y
-   822
-   823 3676 C8				iny
-   824 3677 C0 0F			cpy #$0F							; 15 rows per object
-   825 3679 D0 EB			bne row_loop
-   826
-   827 				; Advance pointer by 15 to next object's base
-   828 367B A5 88			lda Ptr_Lo
-   829 367D 18				clc
-   830 367E 69 0F			adc #$0F
-   831 3680 85 88			sta Ptr_Lo
-   832 3682 90 02			bcc no_carry
-   833 3684 E6 89			inc Ptr_Hi
-   834 3686			no_carry
-   835 3686 E8				inx
-   836 3687 E0 10			cpx #$10							; 16 objects
-   837 3689 D0 D9			bne obj_loop
-   838
-   839 368B 20 C7 35			jsr Setup_Cmap1						; Setup the Palette & Priority bits
-   840 368E 20 92 36			jsr Setup_Colours
-   841
-   842 3691 60				rts
+   796 3655 60				rts									; Go Home
+   797
+   798 				;-----------------------------------------------------------------------------
+   799 				; Generate_Colour_Map
+   800 				; This will generate the 9600 byte colour map used by the VBXE
+   801 				;-----------------------------------------------------------------------------
+   802 3656			Generate_Colour_Map
+   803 3656 A9 00			lda #$00
+   804 3658 85 88			sta Ptr_Lo
+   805 365A A9 06			lda #$06
+   806 365C 85 89			sta Ptr_Hi							; Initialize destination pointer to $0600
+   807
+   808 365E A9 01			lda #$01
+   809 3660 85 80			sta Reg1							; Running colour accumulator
+   810
+   811 3662 A2 00			ldx #$00							; Object counter (0-15)
+   812 3664			obj_loop
+   813 3664 A0 00			ldy #$00							; Row counter (0-14)
+   814 3666			row_loop
+   815 3666 A9 00			lda #$00							; Default: blank row
+   816 3668 C0 00			cpy #$00
+   817 366A F0 08			beq store_colour
+   818 366C C0 0E			cpy #$0E
+   819 366E F0 04			beq store_colour
+   820 3670 A5 80			lda Reg1							; Non-blank row: use accumulator
+   821 3672 E6 80			inc Reg1
+   822 3674			store_colour
+   823 3674 91 88			sta (Ptr_Lo),Y
+   824
+   825 3676 C8				iny
+   826 3677 C0 0F			cpy #$0F							; 15 rows per object
+   827 3679 D0 EB			bne row_loop
+   828
+   829 				; Advance pointer by 15 to next object's base
+   830 367B A5 88			lda Ptr_Lo
+   831 367D 18				clc
+   832 367E 69 0F			adc #$0F
+   833 3680 85 88			sta Ptr_Lo
+   834 3682 90 02			bcc no_carry
+   835 3684 E6 89			inc Ptr_Hi
+   836 3686			no_carry
+   837 3686 E8				inx
+   838 3687 E0 10			cpx #$10							; 16 objects
+   839 3689 D0 D9			bne obj_loop
+   840
+   841 368B 20 C7 35			jsr Setup_Cmap1						; Setup the Palette & Priority bits
+   842 368E 20 92 36			jsr Setup_Colours
    843
-   844 				;-----------------------------------------------------------------------------
-   845 				; Setup_Colours
-   846 				; Uses the temp table at $600 to setup the Attribute Colour Map
-   847 				;-----------------------------------------------------------------------------
-   848 3692			Setup_Colours
-   849 				; Turn on VBXE window so we can modify the BCB
-   850 3692 A9 80			lda #$80							; Copy some data into VBXE address space (XDL, Blitter control blocks (BCB))
-   851 3694 8D 5F D6			sta VBXE_MA_BSEL
-   852
-   853 3697 A2 00			ldx #$00							; Prepare to loop
-   854 3699			Setup_Colours_L1
-   855 3699 BD 00 06			lda $600,x							; Get the colour
-   856 369C 8D 64 25			sta VBXE_WINDOW+$554+$10			; BLT_SETUP_CMAP_2 starts at $0554 in VBXE bank 0, XOR Mask is offset $10
-   857
-   858 369F 20 EC 35			jsr Setup_Cmap2						; Setup a row of colours
+   844 3691 60				rts
+   845
+   846 				;-----------------------------------------------------------------------------
+   847 				; Setup_Colours
+   848 				; Uses the temp table at $600 to setup the Attribute Colour Map
+   849 				;-----------------------------------------------------------------------------
+   850 3692			Setup_Colours
+   851 				; Turn on VBXE window so we can modify the BCB
+   852 3692 A9 80			lda #$80							; Copy some data into VBXE address space (XDL, Blitter control blocks (BCB))
+   853 3694 8D 5F D6			sta VBXE_MA_BSEL
+   854
+   855 3697 A2 00			ldx #$00							; Prepare to loop
+   856 3699			Setup_Colours_L1
+   857 3699 BD 00 06			lda $600,x							; Get the colour
+   858 369C 8D 64 25			sta VBXE_WINDOW+$554+$10			; BLT_SETUP_CMAP_2 starts at $0554 in VBXE bank 0, XOR Mask is offset $10
    859
-   860 				; Now we must do a 24-bit addition to get the next Destination Address (offset 6,7,8)
-   861 36A2 18				clc
-   862 36A3 AD 5A 25			lda VBXE_WINDOW+$554+$06			; Dest Addr 2
-   863 36A6 69 28			adc #$28							; Advance by one line ($28 bytes/line)
-   864 36A8 8D 5A 25			sta VBXE_WINDOW+$554+$06			; Dest Addr 2
-   865
-   866 36AB AD 5B 25			lda VBXE_WINDOW+$554+$07			; Dest Addr 1
-   867 36AE 69 00			adc #$00
-   868 36B0 8D 5B 25			sta VBXE_WINDOW+$554+$07			; Dest Addr 1
-   869
-   870 36B3 AD 5C 25			lda VBXE_WINDOW+$554+$08			; Dest Addr 0
-   871 36B6 69 00			adc #$00
-   872 36B8 8D 5C 25			sta VBXE_WINDOW+$554+$08			; Dest Addr 1
-   873
-   874 36BB E8				inx
-   875 36BC E0 EF			cpx #$EF
-   876 36BE D0 D9			bne Setup_Colours_L1
-   877
-   878 36C0 60				rts
-   879 				;-----------------------------------------------------------------------------
-   880 				; Subroutines END
+   860 369F 20 EC 35			jsr Setup_Cmap2						; Setup a row of colours
+   861
+   862 				; Now we must do a 24-bit addition to get the next Destination Address (offset 6,7,8)
+   863 36A2 18				clc
+   864 36A3 AD 5A 25			lda VBXE_WINDOW+$554+$06			; Dest Addr 2
+   865 36A6 69 28			adc #$28							; Advance by one line ($28 bytes/line)
+   866 36A8 8D 5A 25			sta VBXE_WINDOW+$554+$06			; Dest Addr 2
+   867
+   868 36AB AD 5B 25			lda VBXE_WINDOW+$554+$07			; Dest Addr 1
+   869 36AE 69 00			adc #$00
+   870 36B0 8D 5B 25			sta VBXE_WINDOW+$554+$07			; Dest Addr 1
+   871
+   872 36B3 AD 5C 25			lda VBXE_WINDOW+$554+$08			; Dest Addr 0
+   873 36B6 69 00			adc #$00
+   874 36B8 8D 5C 25			sta VBXE_WINDOW+$554+$08			; Dest Addr 1
+   875
+   876 36BB E8				inx
+   877 36BC E0 EF			cpx #$EF
+   878 36BE D0 D9			bne Setup_Colours_L1
+   879
+   880 36C0 60				rts
    881 				;-----------------------------------------------------------------------------
-   882
+   882 				; Subroutines END
    883 				;-----------------------------------------------------------------------------
-   884 				; Data Tables go here
+   884
    885 				;-----------------------------------------------------------------------------
-   886 				; 37 velocity patterns - one per sprite, every (int,frac) pair unique
-   887 				; X: integer $00-$03 cycles with period 4; frac rotates +$40 each int group
-   888 				; Y: integer offset by 1 ($01-$03,$00); frac rotates +$20 relative to X → no correlation
-   889 36C1			Init_Delta_X
-   890 36C1 01 01 02 03 00 01 + 	dta $01,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03	; Objs $00-$0F
-   891 36D1 00 01 02 03 00 01 + 	dta $00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03	; Objs $10-$1F
-   892 36E1 00 01 02 03 00 00 + 	dta $00,$01,$02,$03,$00,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02	; Objs $20-$2F
-   893 36F1			Init_Delta_X_Frac
-   894 36F1 00 40 80 C0 10 50 + 	dta $00,$40,$80,$C0,$10,$50,$90,$D0,$20,$60,$A0,$E0,$30,$70,$B0,$F0	; Objs $00-$0F
-   895 3701 40 80 C0 00 50 90 + 	dta $40,$80,$C0,$00,$50,$90,$D0,$10,$60,$A0,$E0,$20,$70,$B0,$F0,$30	; Objs $10-$1F
-   896 3711 80 C0 00 40 90 00 + 	dta $80,$C0,$00,$40,$90,$00,$30,$60,$90,$C0,$F0,$20,$50,$80,$B0,$E0	; Objs $20-$2F
-   897 3721			Init_Delta_Y
-   898 3721 06 02 03 00 01 02 + 	dta $06,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$01,$01,$02,$03,$00	; Objs $00-$0F
-   899 3731 01 02 03 00 01 02 + 	dta $01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00	; Objs $10-$1F
-   900 3741 01 02 03 00 01 02 + 	dta $01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00	; Objs $20-$2F
-   901 3751			Init_Delta_Y_Frac
-   902 3751 00 60 A0 E0 30 70 + 	dta $00,$60,$A0,$E0,$30,$70,$B0,$F0,$40,$80,$C0,$00,$50,$90,$D0,$10	; Objs $00-$0F
-   903 3761 60 A0 E0 20 70 B0 + 	dta $60,$A0,$E0,$20,$70,$B0,$F0,$30,$80,$C0,$00,$40,$90,$D0,$10,$50	; Objs $10-$1F
-   904 3771 A0 E0 20 60 B0 18 + 	dta $A0,$E0,$20,$60,$B0,$18,$48,$78,$A8,$D8,$08,$38,$68,$98,$C8,$F8	; Objs $20-$2F
-   905
-   906 				; The balls spell out the ball count on the startup screen.  Generated by
-   907 				; tools/gen_layout.py from Assets/layout48.txt - edit the ASCII grid there and
-   908 				; re-run the tool rather than hand-editing these two tables.
-   909 3781			Init_Pos_X_Lo
-   910 3781 5A 6C 5A 6C 48 5A + 	dta $5A,$6C,$5A,$6C,$48,$5A,$6C,$B4,$C6,$D8,$EA,$36,$5A,$6C,$A2,$FC	; Objs $00-$0F
-   911 3791 24 5A 6C A2 FC 24 + 	dta $24,$5A,$6C,$A2,$FC,$24,$36,$48,$5A,$6C,$A2,$FC,$5A,$6C,$B4,$C6	; Objs $10-$1F
-   912 37A1 D8 EA 5A 6C A2 FC + 	dta $D8,$EA,$5A,$6C,$A2,$FC,$5A,$6C,$A2,$FC,$A2,$FC,$B4,$C6,$D8,$EA	; Objs $20-$2F
-   913 37B1			Init_Pos_Y
-   914 37B1 27 27 34 34 41 41 + 	dta $27,$27,$34,$34,$41,$41,$41,$41,$41,$41,$41,$4E,$4E,$4E,$4E,$4E	; Objs $00-$0F
-   915 37C1 5B 5B 5B 5B 5B 68 + 	dta $5B,$5B,$5B,$5B,$5B,$68,$68,$68,$68,$68,$68,$68,$75,$75,$75,$75	; Objs $10-$1F
-   916 37D1 75 75 82 82 82 82 + 	dta $75,$75,$82,$82,$82,$82,$8F,$8F,$8F,$8F,$9C,$9C,$A9,$A9,$A9,$A9	; Objs $20-$2F
-   917
-   918 					org $5900							; Ensure the Display_List is page aligned
-   919 5900			Display_List							; 16 * 15 = 240 lines
-   920 5900-5A02> 00			.byte $00							; 1 blank
-   921 5901 4F				.byte $4F							; Mode F, LMS @ SCREEN_RAM
-   922 5902 00				.byte <SCREEN_RAM
-   923 5903 80				.byte >SCREEN_RAM
-   924 				.rept $0F
-   926 						.BYTE $0F						
-   928 					.BYTE $10							
-   929 					.BYTE $4F							
-   930 					.BYTE <SCREEN_RAM
-   931 					.BYTE >SCREEN_RAM
-   932 				.endr
+   886 				; Data Tables go here
+   887 				;-----------------------------------------------------------------------------
+   888 				; 37 velocity patterns - one per sprite, every (int,frac) pair unique
+   889 				; X: integer $00-$03 cycles with period 4; frac rotates +$40 each int group
+   890 				; Y: integer offset by 1 ($01-$03,$00); frac rotates +$20 relative to X → no correlation
+   891 36C1			Init_Delta_X
+   892 36C1 01 01 02 03 00 01 + 	dta $01,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03	; Objs $00-$0F
+   893 36D1 00 01 02 03 00 01 + 	dta $00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03	; Objs $10-$1F
+   894 36E1 00 01 02 03 00 00 + 	dta $00,$01,$02,$03,$00,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02	; Objs $20-$2F
+   895 36F1			Init_Delta_X_Frac
+   896 36F1 00 40 80 C0 10 50 + 	dta $00,$40,$80,$C0,$10,$50,$90,$D0,$20,$60,$A0,$E0,$30,$70,$B0,$F0	; Objs $00-$0F
+   897 3701 40 80 C0 00 50 90 + 	dta $40,$80,$C0,$00,$50,$90,$D0,$10,$60,$A0,$E0,$20,$70,$B0,$F0,$30	; Objs $10-$1F
+   898 3711 80 C0 00 40 90 00 + 	dta $80,$C0,$00,$40,$90,$00,$30,$60,$90,$C0,$F0,$20,$50,$80,$B0,$E0	; Objs $20-$2F
+   899 3721			Init_Delta_Y
+   900 3721 06 02 03 00 01 02 + 	dta $06,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$01,$01,$02,$03,$00	; Objs $00-$0F
+   901 3731 01 02 03 00 01 02 + 	dta $01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00	; Objs $10-$1F
+   902 3741 01 02 03 00 01 02 + 	dta $01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00	; Objs $20-$2F
+   903 3751			Init_Delta_Y_Frac
+   904 3751 00 60 A0 E0 30 70 + 	dta $00,$60,$A0,$E0,$30,$70,$B0,$F0,$40,$80,$C0,$00,$50,$90,$D0,$10	; Objs $00-$0F
+   905 3761 60 A0 E0 20 70 B0 + 	dta $60,$A0,$E0,$20,$70,$B0,$F0,$30,$80,$C0,$00,$40,$90,$D0,$10,$50	; Objs $10-$1F
+   906 3771 A0 E0 20 60 B0 18 + 	dta $A0,$E0,$20,$60,$B0,$18,$48,$78,$A8,$D8,$08,$38,$68,$98,$C8,$F8	; Objs $20-$2F
+   907
+   908 				; The balls spell out the ball count on the startup screen.  Generated by
+   909 				; tools/gen_layout.py from Assets/layout48.txt - edit the ASCII grid there and
+   910 				; re-run the tool rather than hand-editing these two tables.
+   911 3781			Init_Pos_X_Lo
+   912 3781 36 48 36 48 24 36 + 	dta $36,$48,$36,$48,$24,$36,$48,$90,$A2,$B4,$C6,$12,$36,$48,$7E,$D8	; Objs $00-$0F
+   913 3791 00 36 48 7E D8 00 + 	dta $00,$36,$48,$7E,$D8,$00,$12,$24,$36,$48,$7E,$D8,$36,$48,$90,$A2	; Objs $10-$1F
+   914 37A1 B4 C6 36 48 7E D8 + 	dta $B4,$C6,$36,$48,$7E,$D8,$36,$48,$7E,$D8,$7E,$D8,$90,$A2,$B4,$C6	; Objs $20-$2F
+   915 37B1			Init_Pos_Y
+   916 37B1 00 00 0D 0D 1A 1A + 	dta $00,$00,$0D,$0D,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$27,$27,$27,$27,$27	; Objs $00-$0F
+   917 37C1 34 34 34 34 34 41 + 	dta $34,$34,$34,$34,$34,$41,$41,$41,$41,$41,$41,$41,$4E,$4E,$4E,$4E	; Objs $10-$1F
+   918 37D1 4E 4E 5B 5B 5B 5B + 	dta $4E,$4E,$5B,$5B,$5B,$5B,$68,$68,$68,$68,$75,$75,$82,$82,$82,$82	; Objs $20-$2F
+   919
+   920 					org $5900							; Ensure the Display_List is page aligned
+   921 5900			Display_List							; 16 * 15 = 240 lines
+   922 5900-5A02> 00			.byte $00							; 1 blank
+   923 5901 4F				.byte $4F							; Mode F, LMS @ SCREEN_RAM
+   924 5902 00				.byte <SCREEN_RAM
+   925 5903 80				.byte >SCREEN_RAM
+   926 				.rept $0F
+   928 						.BYTE $0F						
+   930 					.BYTE $10							
+   931 					.BYTE $4F							
+   932 					.BYTE <SCREEN_RAM
+   933 					.BYTE >SCREEN_RAM
+   934 				.endr
 Source: REPT
-   932 				.endr
+   934 				.endr
 Source: REPT
-   926 5904 0F					.BYTE $0F						
-   926 5905 0F					.BYTE $0F						
-   926 5906 0F					.BYTE $0F						
-   926 5907 0F					.BYTE $0F						
-   926 5908 0F					.BYTE $0F						
-   926 5909 0F					.BYTE $0F						
-   926 590A 0F					.BYTE $0F						
-   926 590B 0F					.BYTE $0F						
-   926 590C 0F					.BYTE $0F						
-   926 590D 0F					.BYTE $0F						
-   926 590E 0F					.BYTE $0F						
-   926 590F 0F					.BYTE $0F						
+   928 5904 0F					.BYTE $0F						
+   928 5905 0F					.BYTE $0F						
+   928 5906 0F					.BYTE $0F						
+   928 5907 0F					.BYTE $0F						
+   928 5908 0F					.BYTE $0F						
+   928 5909 0F					.BYTE $0F						
+   928 590A 0F					.BYTE $0F						
+   928 590B 0F					.BYTE $0F						
+   928 590C 0F					.BYTE $0F						
+   928 590D 0F					.BYTE $0F						
+   928 590E 0F					.BYTE $0F						
+   928 590F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5910 10				.BYTE $10							
-   925 5911 4F				.BYTE $4F							
-   925 5912 00				.BYTE <SCREEN_RAM
-   925 5913 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5910 10				.BYTE $10							
+   927 5911 4F				.BYTE $4F							
+   927 5912 00				.BYTE <SCREEN_RAM
+   927 5913 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5914 0F					.BYTE $0F						
-   926 5915 0F					.BYTE $0F						
-   926 5916 0F					.BYTE $0F						
-   926 5917 0F					.BYTE $0F						
-   926 5918 0F					.BYTE $0F						
-   926 5919 0F					.BYTE $0F						
-   926 591A 0F					.BYTE $0F						
-   926 591B 0F					.BYTE $0F						
-   926 591C 0F					.BYTE $0F						
-   926 591D 0F					.BYTE $0F						
-   926 591E 0F					.BYTE $0F						
-   926 591F 0F					.BYTE $0F						
+   928 5914 0F					.BYTE $0F						
+   928 5915 0F					.BYTE $0F						
+   928 5916 0F					.BYTE $0F						
+   928 5917 0F					.BYTE $0F						
+   928 5918 0F					.BYTE $0F						
+   928 5919 0F					.BYTE $0F						
+   928 591A 0F					.BYTE $0F						
+   928 591B 0F					.BYTE $0F						
+   928 591C 0F					.BYTE $0F						
+   928 591D 0F					.BYTE $0F						
+   928 591E 0F					.BYTE $0F						
+   928 591F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5920 10				.BYTE $10							
-   925 5921 4F				.BYTE $4F							
-   925 5922 00				.BYTE <SCREEN_RAM
-   925 5923 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5920 10				.BYTE $10							
+   927 5921 4F				.BYTE $4F							
+   927 5922 00				.BYTE <SCREEN_RAM
+   927 5923 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5924 0F					.BYTE $0F						
-   926 5925 0F					.BYTE $0F						
-   926 5926 0F					.BYTE $0F						
-   926 5927 0F					.BYTE $0F						
-   926 5928 0F					.BYTE $0F						
-   926 5929 0F					.BYTE $0F						
-   926 592A 0F					.BYTE $0F						
-   926 592B 0F					.BYTE $0F						
-   926 592C 0F					.BYTE $0F						
-   926 592D 0F					.BYTE $0F						
-   926 592E 0F					.BYTE $0F						
-   926 592F 0F					.BYTE $0F						
+   928 5924 0F					.BYTE $0F						
+   928 5925 0F					.BYTE $0F						
+   928 5926 0F					.BYTE $0F						
+   928 5927 0F					.BYTE $0F						
+   928 5928 0F					.BYTE $0F						
+   928 5929 0F					.BYTE $0F						
+   928 592A 0F					.BYTE $0F						
+   928 592B 0F					.BYTE $0F						
+   928 592C 0F					.BYTE $0F						
+   928 592D 0F					.BYTE $0F						
+   928 592E 0F					.BYTE $0F						
+   928 592F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5930 10				.BYTE $10							
-   925 5931 4F				.BYTE $4F							
-   925 5932 00				.BYTE <SCREEN_RAM
-   925 5933 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5930 10				.BYTE $10							
+   927 5931 4F				.BYTE $4F							
+   927 5932 00				.BYTE <SCREEN_RAM
+   927 5933 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5934 0F					.BYTE $0F						
-   926 5935 0F					.BYTE $0F						
-   926 5936 0F					.BYTE $0F						
-   926 5937 0F					.BYTE $0F						
-   926 5938 0F					.BYTE $0F						
-   926 5939 0F					.BYTE $0F						
-   926 593A 0F					.BYTE $0F						
-   926 593B 0F					.BYTE $0F						
-   926 593C 0F					.BYTE $0F						
-   926 593D 0F					.BYTE $0F						
-   926 593E 0F					.BYTE $0F						
-   926 593F 0F					.BYTE $0F						
+   928 5934 0F					.BYTE $0F						
+   928 5935 0F					.BYTE $0F						
+   928 5936 0F					.BYTE $0F						
+   928 5937 0F					.BYTE $0F						
+   928 5938 0F					.BYTE $0F						
+   928 5939 0F					.BYTE $0F						
+   928 593A 0F					.BYTE $0F						
+   928 593B 0F					.BYTE $0F						
+   928 593C 0F					.BYTE $0F						
+   928 593D 0F					.BYTE $0F						
+   928 593E 0F					.BYTE $0F						
+   928 593F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5940 10				.BYTE $10							
-   925 5941 4F				.BYTE $4F							
-   925 5942 00				.BYTE <SCREEN_RAM
-   925 5943 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5940 10				.BYTE $10							
+   927 5941 4F				.BYTE $4F							
+   927 5942 00				.BYTE <SCREEN_RAM
+   927 5943 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5944 0F					.BYTE $0F						
-   926 5945 0F					.BYTE $0F						
-   926 5946 0F					.BYTE $0F						
-   926 5947 0F					.BYTE $0F						
-   926 5948 0F					.BYTE $0F						
-   926 5949 0F					.BYTE $0F						
-   926 594A 0F					.BYTE $0F						
-   926 594B 0F					.BYTE $0F						
-   926 594C 0F					.BYTE $0F						
-   926 594D 0F					.BYTE $0F						
-   926 594E 0F					.BYTE $0F						
-   926 594F 0F					.BYTE $0F						
+   928 5944 0F					.BYTE $0F						
+   928 5945 0F					.BYTE $0F						
+   928 5946 0F					.BYTE $0F						
+   928 5947 0F					.BYTE $0F						
+   928 5948 0F					.BYTE $0F						
+   928 5949 0F					.BYTE $0F						
+   928 594A 0F					.BYTE $0F						
+   928 594B 0F					.BYTE $0F						
+   928 594C 0F					.BYTE $0F						
+   928 594D 0F					.BYTE $0F						
+   928 594E 0F					.BYTE $0F						
+   928 594F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5950 10				.BYTE $10							
-   925 5951 4F				.BYTE $4F							
-   925 5952 00				.BYTE <SCREEN_RAM
-   925 5953 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5950 10				.BYTE $10							
+   927 5951 4F				.BYTE $4F							
+   927 5952 00				.BYTE <SCREEN_RAM
+   927 5953 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5954 0F					.BYTE $0F						
-   926 5955 0F					.BYTE $0F						
-   926 5956 0F					.BYTE $0F						
-   926 5957 0F					.BYTE $0F						
-   926 5958 0F					.BYTE $0F						
-   926 5959 0F					.BYTE $0F						
-   926 595A 0F					.BYTE $0F						
-   926 595B 0F					.BYTE $0F						
-   926 595C 0F					.BYTE $0F						
-   926 595D 0F					.BYTE $0F						
-   926 595E 0F					.BYTE $0F						
-   926 595F 0F					.BYTE $0F						
+   928 5954 0F					.BYTE $0F						
+   928 5955 0F					.BYTE $0F						
+   928 5956 0F					.BYTE $0F						
+   928 5957 0F					.BYTE $0F						
+   928 5958 0F					.BYTE $0F						
+   928 5959 0F					.BYTE $0F						
+   928 595A 0F					.BYTE $0F						
+   928 595B 0F					.BYTE $0F						
+   928 595C 0F					.BYTE $0F						
+   928 595D 0F					.BYTE $0F						
+   928 595E 0F					.BYTE $0F						
+   928 595F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5960 10				.BYTE $10							
-   925 5961 4F				.BYTE $4F							
-   925 5962 00				.BYTE <SCREEN_RAM
-   925 5963 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5960 10				.BYTE $10							
+   927 5961 4F				.BYTE $4F							
+   927 5962 00				.BYTE <SCREEN_RAM
+   927 5963 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5964 0F					.BYTE $0F						
-   926 5965 0F					.BYTE $0F						
-   926 5966 0F					.BYTE $0F						
-   926 5967 0F					.BYTE $0F						
-   926 5968 0F					.BYTE $0F						
-   926 5969 0F					.BYTE $0F						
-   926 596A 0F					.BYTE $0F						
-   926 596B 0F					.BYTE $0F						
-   926 596C 0F					.BYTE $0F						
-   926 596D 0F					.BYTE $0F						
-   926 596E 0F					.BYTE $0F						
-   926 596F 0F					.BYTE $0F						
+   928 5964 0F					.BYTE $0F						
+   928 5965 0F					.BYTE $0F						
+   928 5966 0F					.BYTE $0F						
+   928 5967 0F					.BYTE $0F						
+   928 5968 0F					.BYTE $0F						
+   928 5969 0F					.BYTE $0F						
+   928 596A 0F					.BYTE $0F						
+   928 596B 0F					.BYTE $0F						
+   928 596C 0F					.BYTE $0F						
+   928 596D 0F					.BYTE $0F						
+   928 596E 0F					.BYTE $0F						
+   928 596F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5970 10				.BYTE $10							
-   925 5971 4F				.BYTE $4F							
-   925 5972 00				.BYTE <SCREEN_RAM
-   925 5973 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5970 10				.BYTE $10							
+   927 5971 4F				.BYTE $4F							
+   927 5972 00				.BYTE <SCREEN_RAM
+   927 5973 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5974 0F					.BYTE $0F						
-   926 5975 0F					.BYTE $0F						
-   926 5976 0F					.BYTE $0F						
-   926 5977 0F					.BYTE $0F						
-   926 5978 0F					.BYTE $0F						
-   926 5979 0F					.BYTE $0F						
-   926 597A 0F					.BYTE $0F						
-   926 597B 0F					.BYTE $0F						
-   926 597C 0F					.BYTE $0F						
-   926 597D 0F					.BYTE $0F						
-   926 597E 0F					.BYTE $0F						
-   926 597F 0F					.BYTE $0F						
+   928 5974 0F					.BYTE $0F						
+   928 5975 0F					.BYTE $0F						
+   928 5976 0F					.BYTE $0F						
+   928 5977 0F					.BYTE $0F						
+   928 5978 0F					.BYTE $0F						
+   928 5979 0F					.BYTE $0F						
+   928 597A 0F					.BYTE $0F						
+   928 597B 0F					.BYTE $0F						
+   928 597C 0F					.BYTE $0F						
+   928 597D 0F					.BYTE $0F						
+   928 597E 0F					.BYTE $0F						
+   928 597F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5980 10				.BYTE $10							
-   925 5981 4F				.BYTE $4F							
-   925 5982 00				.BYTE <SCREEN_RAM
-   925 5983 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5980 10				.BYTE $10							
+   927 5981 4F				.BYTE $4F							
+   927 5982 00				.BYTE <SCREEN_RAM
+   927 5983 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5984 0F					.BYTE $0F						
-   926 5985 0F					.BYTE $0F						
-   926 5986 0F					.BYTE $0F						
-   926 5987 0F					.BYTE $0F						
-   926 5988 0F					.BYTE $0F						
-   926 5989 0F					.BYTE $0F						
-   926 598A 0F					.BYTE $0F						
-   926 598B 0F					.BYTE $0F						
-   926 598C 0F					.BYTE $0F						
-   926 598D 0F					.BYTE $0F						
-   926 598E 0F					.BYTE $0F						
-   926 598F 0F					.BYTE $0F						
+   928 5984 0F					.BYTE $0F						
+   928 5985 0F					.BYTE $0F						
+   928 5986 0F					.BYTE $0F						
+   928 5987 0F					.BYTE $0F						
+   928 5988 0F					.BYTE $0F						
+   928 5989 0F					.BYTE $0F						
+   928 598A 0F					.BYTE $0F						
+   928 598B 0F					.BYTE $0F						
+   928 598C 0F					.BYTE $0F						
+   928 598D 0F					.BYTE $0F						
+   928 598E 0F					.BYTE $0F						
+   928 598F 0F					.BYTE $0F						
 Source: demo.asm
-   925 5990 10				.BYTE $10							
-   925 5991 4F				.BYTE $4F							
-   925 5992 00				.BYTE <SCREEN_RAM
-   925 5993 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 5990 10				.BYTE $10							
+   927 5991 4F				.BYTE $4F							
+   927 5992 00				.BYTE <SCREEN_RAM
+   927 5993 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 5994 0F					.BYTE $0F						
-   926 5995 0F					.BYTE $0F						
-   926 5996 0F					.BYTE $0F						
-   926 5997 0F					.BYTE $0F						
-   926 5998 0F					.BYTE $0F						
-   926 5999 0F					.BYTE $0F						
-   926 599A 0F					.BYTE $0F						
-   926 599B 0F					.BYTE $0F						
-   926 599C 0F					.BYTE $0F						
-   926 599D 0F					.BYTE $0F						
-   926 599E 0F					.BYTE $0F						
-   926 599F 0F					.BYTE $0F						
+   928 5994 0F					.BYTE $0F						
+   928 5995 0F					.BYTE $0F						
+   928 5996 0F					.BYTE $0F						
+   928 5997 0F					.BYTE $0F						
+   928 5998 0F					.BYTE $0F						
+   928 5999 0F					.BYTE $0F						
+   928 599A 0F					.BYTE $0F						
+   928 599B 0F					.BYTE $0F						
+   928 599C 0F					.BYTE $0F						
+   928 599D 0F					.BYTE $0F						
+   928 599E 0F					.BYTE $0F						
+   928 599F 0F					.BYTE $0F						
 Source: demo.asm
-   925 59A0 10				.BYTE $10							
-   925 59A1 4F				.BYTE $4F							
-   925 59A2 00				.BYTE <SCREEN_RAM
-   925 59A3 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 59A0 10				.BYTE $10							
+   927 59A1 4F				.BYTE $4F							
+   927 59A2 00				.BYTE <SCREEN_RAM
+   927 59A3 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 59A4 0F					.BYTE $0F						
-   926 59A5 0F					.BYTE $0F						
-   926 59A6 0F					.BYTE $0F						
-   926 59A7 0F					.BYTE $0F						
-   926 59A8 0F					.BYTE $0F						
-   926 59A9 0F					.BYTE $0F						
-   926 59AA 0F					.BYTE $0F						
-   926 59AB 0F					.BYTE $0F						
-   926 59AC 0F					.BYTE $0F						
-   926 59AD 0F					.BYTE $0F						
-   926 59AE 0F					.BYTE $0F						
-   926 59AF 0F					.BYTE $0F						
+   928 59A4 0F					.BYTE $0F						
+   928 59A5 0F					.BYTE $0F						
+   928 59A6 0F					.BYTE $0F						
+   928 59A7 0F					.BYTE $0F						
+   928 59A8 0F					.BYTE $0F						
+   928 59A9 0F					.BYTE $0F						
+   928 59AA 0F					.BYTE $0F						
+   928 59AB 0F					.BYTE $0F						
+   928 59AC 0F					.BYTE $0F						
+   928 59AD 0F					.BYTE $0F						
+   928 59AE 0F					.BYTE $0F						
+   928 59AF 0F					.BYTE $0F						
 Source: demo.asm
-   925 59B0 10				.BYTE $10							
-   925 59B1 4F				.BYTE $4F							
-   925 59B2 00				.BYTE <SCREEN_RAM
-   925 59B3 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 59B0 10				.BYTE $10							
+   927 59B1 4F				.BYTE $4F							
+   927 59B2 00				.BYTE <SCREEN_RAM
+   927 59B3 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 59B4 0F					.BYTE $0F						
-   926 59B5 0F					.BYTE $0F						
-   926 59B6 0F					.BYTE $0F						
-   926 59B7 0F					.BYTE $0F						
-   926 59B8 0F					.BYTE $0F						
-   926 59B9 0F					.BYTE $0F						
-   926 59BA 0F					.BYTE $0F						
-   926 59BB 0F					.BYTE $0F						
-   926 59BC 0F					.BYTE $0F						
-   926 59BD 0F					.BYTE $0F						
-   926 59BE 0F					.BYTE $0F						
-   926 59BF 0F					.BYTE $0F						
+   928 59B4 0F					.BYTE $0F						
+   928 59B5 0F					.BYTE $0F						
+   928 59B6 0F					.BYTE $0F						
+   928 59B7 0F					.BYTE $0F						
+   928 59B8 0F					.BYTE $0F						
+   928 59B9 0F					.BYTE $0F						
+   928 59BA 0F					.BYTE $0F						
+   928 59BB 0F					.BYTE $0F						
+   928 59BC 0F					.BYTE $0F						
+   928 59BD 0F					.BYTE $0F						
+   928 59BE 0F					.BYTE $0F						
+   928 59BF 0F					.BYTE $0F						
 Source: demo.asm
-   925 59C0 10				.BYTE $10							
-   925 59C1 4F				.BYTE $4F							
-   925 59C2 00				.BYTE <SCREEN_RAM
-   925 59C3 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 59C0 10				.BYTE $10							
+   927 59C1 4F				.BYTE $4F							
+   927 59C2 00				.BYTE <SCREEN_RAM
+   927 59C3 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 59C4 0F					.BYTE $0F						
-   926 59C5 0F					.BYTE $0F						
-   926 59C6 0F					.BYTE $0F						
-   926 59C7 0F					.BYTE $0F						
-   926 59C8 0F					.BYTE $0F						
-   926 59C9 0F					.BYTE $0F						
-   926 59CA 0F					.BYTE $0F						
-   926 59CB 0F					.BYTE $0F						
-   926 59CC 0F					.BYTE $0F						
-   926 59CD 0F					.BYTE $0F						
-   926 59CE 0F					.BYTE $0F						
-   926 59CF 0F					.BYTE $0F						
+   928 59C4 0F					.BYTE $0F						
+   928 59C5 0F					.BYTE $0F						
+   928 59C6 0F					.BYTE $0F						
+   928 59C7 0F					.BYTE $0F						
+   928 59C8 0F					.BYTE $0F						
+   928 59C9 0F					.BYTE $0F						
+   928 59CA 0F					.BYTE $0F						
+   928 59CB 0F					.BYTE $0F						
+   928 59CC 0F					.BYTE $0F						
+   928 59CD 0F					.BYTE $0F						
+   928 59CE 0F					.BYTE $0F						
+   928 59CF 0F					.BYTE $0F						
 Source: demo.asm
-   925 59D0 10				.BYTE $10							
-   925 59D1 4F				.BYTE $4F							
-   925 59D2 00				.BYTE <SCREEN_RAM
-   925 59D3 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 59D0 10				.BYTE $10							
+   927 59D1 4F				.BYTE $4F							
+   927 59D2 00				.BYTE <SCREEN_RAM
+   927 59D3 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 59D4 0F					.BYTE $0F						
-   926 59D5 0F					.BYTE $0F						
-   926 59D6 0F					.BYTE $0F						
-   926 59D7 0F					.BYTE $0F						
-   926 59D8 0F					.BYTE $0F						
-   926 59D9 0F					.BYTE $0F						
-   926 59DA 0F					.BYTE $0F						
-   926 59DB 0F					.BYTE $0F						
-   926 59DC 0F					.BYTE $0F						
-   926 59DD 0F					.BYTE $0F						
-   926 59DE 0F					.BYTE $0F						
-   926 59DF 0F					.BYTE $0F						
+   928 59D4 0F					.BYTE $0F						
+   928 59D5 0F					.BYTE $0F						
+   928 59D6 0F					.BYTE $0F						
+   928 59D7 0F					.BYTE $0F						
+   928 59D8 0F					.BYTE $0F						
+   928 59D9 0F					.BYTE $0F						
+   928 59DA 0F					.BYTE $0F						
+   928 59DB 0F					.BYTE $0F						
+   928 59DC 0F					.BYTE $0F						
+   928 59DD 0F					.BYTE $0F						
+   928 59DE 0F					.BYTE $0F						
+   928 59DF 0F					.BYTE $0F						
 Source: demo.asm
-   925 59E0 10				.BYTE $10							
-   925 59E1 4F				.BYTE $4F							
-   925 59E2 00				.BYTE <SCREEN_RAM
-   925 59E3 80				.BYTE >SCREEN_RAM
-   925 				.endr
+   927 59E0 10				.BYTE $10							
+   927 59E1 4F				.BYTE $4F							
+   927 59E2 00				.BYTE <SCREEN_RAM
+   927 59E3 80				.BYTE >SCREEN_RAM
+   927 				.endr
 Source: REPT
-   926 59E4 0F					.BYTE $0F						
-   926 59E5 0F					.BYTE $0F						
-   926 59E6 0F					.BYTE $0F						
-   926 59E7 0F					.BYTE $0F						
-   926 59E8 0F					.BYTE $0F						
-   926 59E9 0F					.BYTE $0F						
-   926 59EA 0F					.BYTE $0F						
-   926 59EB 0F					.BYTE $0F						
-   926 59EC 0F					.BYTE $0F						
-   926 59ED 0F					.BYTE $0F						
-   926 59EE 0F					.BYTE $0F						
-   926 59EF 0F					.BYTE $0F						
+   928 59E4 0F					.BYTE $0F						
+   928 59E5 0F					.BYTE $0F						
+   928 59E6 0F					.BYTE $0F						
+   928 59E7 0F					.BYTE $0F						
+   928 59E8 0F					.BYTE $0F						
+   928 59E9 0F					.BYTE $0F						
+   928 59EA 0F					.BYTE $0F						
+   928 59EB 0F					.BYTE $0F						
+   928 59EC 0F					.BYTE $0F						
+   928 59ED 0F					.BYTE $0F						
+   928 59EE 0F					.BYTE $0F						
+   928 59EF 0F					.BYTE $0F						
 Source: demo.asm
-   925 59F0 10				.BYTE $10							
-   925 59F1 4F				.BYTE $4F							
-   925 59F2 00				.BYTE <SCREEN_RAM
-   925 59F3 80				.BYTE >SCREEN_RAM
+   927 59F0 10				.BYTE $10							
+   927 59F1 4F				.BYTE $4F							
+   927 59F2 00				.BYTE <SCREEN_RAM
+   927 59F3 80				.BYTE >SCREEN_RAM
 Source: demo.asm
-   933 					.rept 12
-   934 						.BYTE $0F						
-   935 					.endr
+   935 					.rept 12
+   936 						.BYTE $0F						
+   937 					.endr
 Source: REPT
-   934 59F4 0F					.BYTE $0F						
-   934 59F5 0F					.BYTE $0F						
-   934 59F6 0F					.BYTE $0F						
-   934 59F7 0F					.BYTE $0F						
-   934 59F8 0F					.BYTE $0F						
-   934 59F9 0F					.BYTE $0F						
-   934 59FA 0F					.BYTE $0F						
-   934 59FB 0F					.BYTE $0F						
-   934 59FC 0F					.BYTE $0F						
-   934 59FD 0F					.BYTE $0F						
-   934 59FE 0F					.BYTE $0F						
-   934 59FF 0F					.BYTE $0F						
+   936 59F4 0F					.BYTE $0F						
+   936 59F5 0F					.BYTE $0F						
+   936 59F6 0F					.BYTE $0F						
+   936 59F7 0F					.BYTE $0F						
+   936 59F8 0F					.BYTE $0F						
+   936 59F9 0F					.BYTE $0F						
+   936 59FA 0F					.BYTE $0F						
+   936 59FB 0F					.BYTE $0F						
+   936 59FC 0F					.BYTE $0F						
+   936 59FD 0F					.BYTE $0F						
+   936 59FE 0F					.BYTE $0F						
+   936 59FF 0F					.BYTE $0F						
 Source: demo.asm
-   936 5A00 41				.byte $41							; Jump & Wait VBL
-   937 5A01 00				.byte <Display_List
-   938 5A02 59				.byte >Display_List
-   939 = 0103			Display_List_Length	equ *-Display_List
-   940
-   941 				; ---
-   942 02E0-02E1> 00 33			run main
+   938 5A00 41				.byte $41							; Jump & Wait VBL
+   939 5A01 00				.byte <Display_List
+   940 5A02 59				.byte >Display_List
+   941 = 0103			Display_List_Length	equ *-Display_List
+   942
+   943 				; ---
+   944 02E0-02E1> 00 33			run main
